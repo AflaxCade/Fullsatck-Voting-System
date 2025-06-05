@@ -30,3 +30,22 @@ class Profile(models.Model):
     @admin.display(ordering='user__last_name')
     def last_name(self):
         return self.user.last_name
+    
+
+class Candidate(models.Model):
+    ROLE_CHOICES = (
+        ('president', 'President'),
+        ('vice_president', 'Vice President'),
+        ('secretary', 'Secretary'),
+    )
+    name = models.CharField(max_length=100)
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+    campaign_slogan = models.CharField(max_length=200)
+    photo = models.ImageField(upload_to='candidate_photos/', validators=[validate_file_size])
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.name} - {self.get_role_display()}"
+    
+    
