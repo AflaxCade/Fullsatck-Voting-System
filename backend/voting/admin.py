@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import User, Profile
+from .models import User, Profile, Candidate
 
 # Register your models here.
 @admin.register(User)
@@ -18,3 +18,12 @@ class UserAdmin(BaseUserAdmin):
 @admin.register(Profile)
 class ProfileI(admin.ModelAdmin):
     list_display = ['user','first_name', 'last_name', 'profile_picture']
+
+
+@admin.register(Candidate)
+class CandidateAdmin(admin.ModelAdmin):
+    list_display = ['name', 'role', 'campaign_slogan', 'photo' ,'is_active', 'created_at']
+    list_filter = ['role', 'is_active']
+    search_fields = ['name', 'campaign_slogan']
+    ordering = ['-created_at']
+    readonly_fields = ['created_at']
