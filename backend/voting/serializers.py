@@ -6,5 +6,5 @@ class CandidateSerializer(serializers.ModelSerializer):
     role = serializers.ChoiceField(choices=Candidate.ROLE_CHOICES, write_only=True)
     class Meta:
         model = Candidate
-        fields = ['id', 'name', 'role', 'role_display', 'campaign_slogan', 'is_active', 'created_at']
+        fields = ['id', 'name', 'role', 'role_display', 'campaign_slogan', 'photo', 'is_active', 'created_at']
         read_only_fields = ['id', 'created_at', 'is_active']
