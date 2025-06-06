@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.db.models import Count
+from django.utils.html import format_html
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from .models import User, Profile, Candidate, Vote
 
@@ -42,8 +43,6 @@ class CandidateAdmin(admin.ModelAdmin):
     def votes(self, obj):
         # return the annotated field
         return obj.votes_count
-    votes.short_description = 'Votes'
-
 
 @admin.register(Vote)
 class VoteAdmin(admin.ModelAdmin):
