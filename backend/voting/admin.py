@@ -19,11 +19,12 @@ class UserAdmin(BaseUserAdmin):
 @admin.register(Profile)
 class ProfileI(admin.ModelAdmin):
     list_display = ['user','first_name', 'last_name', 'profile_picture']
+    autocomplete_fields = ['user']
 
 
 @admin.register(Candidate)
 class CandidateAdmin(admin.ModelAdmin):
-    list_display = ['name', 'role', 'campaign_slogan', 'photo', 'is_active', 'created_at', 'votes']
+    list_display = ['name', 'role', 'campaign_slogan', 'is_active', 'created_at', 'votes']
     list_editable = ['is_active', 'role']
     list_filter = ['role', 'is_active']
     search_fields = ['name', 'campaign_slogan']
@@ -48,6 +49,7 @@ class CandidateAdmin(admin.ModelAdmin):
 class VoteAdmin(admin.ModelAdmin):
     list_display = ['voter', 'candidate', 'timestamp']
     list_filter = ['candidate', 'timestamp']
+    autocomplete_fields = ['candidate', 'voter']
     search_fields = ['voter__username', 'candidate__name']
     ordering = ['-timestamp']
     list_per_page = 20
