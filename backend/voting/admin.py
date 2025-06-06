@@ -22,12 +22,16 @@ class ProfileI(admin.ModelAdmin):
 
 @admin.register(Candidate)
 class CandidateAdmin(admin.ModelAdmin):
-    list_display = ['name', 'role', 'campaign_slogan', 'photo' ,'is_active', 'created_at']
+    list_display = ['name', 'role', 'campaign_slogan', 'photo', 'is_active', 'created_at', 'votes']
     list_filter = ['role', 'is_active']
     search_fields = ['name', 'campaign_slogan']
     ordering = ['-created_at']
     readonly_fields = ['created_at']
     list_per_page = 10
+
+    def votes(self, obj):
+        return obj.vote_set.count()
+    votes.short_description = 'Votes'
 
 @admin.register(Vote)
 class VoteAdmin(admin.ModelAdmin):
