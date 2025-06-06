@@ -58,6 +58,6 @@ class Vote(models.Model):
         unique_together = ('voter', 'candidate')
 
     def __str__(self):
-        return f"{self.voter.user.username} voted for {self.candidate.name}"
+        return f"{self.voter.username} voted for {self.candidate.name}"
     
     

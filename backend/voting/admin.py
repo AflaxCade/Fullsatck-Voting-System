@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import User, Profile, Candidate
+from .models import User, Profile, Candidate, Vote
 
 # Register your models here.
 @admin.register(User)
@@ -27,3 +27,12 @@ class CandidateAdmin(admin.ModelAdmin):
     search_fields = ['name', 'campaign_slogan']
     ordering = ['-created_at']
     readonly_fields = ['created_at']
+    list_per_page = 10
+
+@admin.register(Vote)
+class VoteAdmin(admin.ModelAdmin):
+    list_display = ['voter', 'candidate', 'timestamp']
+    list_filter = ['candidate', 'timestamp']
+    search_fields = ['voter__username', 'candidate__name']
+    ordering = ['-timestamp']
+    list_per_page = 20
