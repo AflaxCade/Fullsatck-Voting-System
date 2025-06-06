@@ -36,6 +36,7 @@ class CandidateAdmin(admin.ModelAdmin):
         queryset = queryset.annotate(votes_count=Count('vote'))
         return queryset
 
+    @admin.display(ordering='votes_count')
     def votes(self, obj):
         # return the annotated field
         return obj.votes_count
