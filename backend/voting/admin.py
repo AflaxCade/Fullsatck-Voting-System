@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db.models import Count
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from .models import User, Profile, Candidate, Vote
 
@@ -29,9 +30,17 @@ class CandidateAdmin(admin.ModelAdmin):
     readonly_fields = ['created_at']
     list_per_page = 10
 
+    def get_queryset(self, request):
+        # annotate the queryset with a 'votes_count' field
+        queryset = super().get_queryset(request)
+        queryset = queryset.annotate(votes_count=Count('vote'))
+        return queryset
+
     def votes(self, obj):
-        return obj.vote_set.count()
+        # return the annotated field
+        return obj.votes_count
     votes.short_description = 'Votes'
+
 
 @admin.register(Vote)
 class VoteAdmin(admin.ModelAdmin):
