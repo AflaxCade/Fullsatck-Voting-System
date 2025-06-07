@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Candidate
+from .models import Candidate,Profile
 from djoser.serializers import UserSerializer as BaseUserSerializer,  UserCreateSerializer as BaseUserCreateSerializer
 
 
@@ -8,6 +8,13 @@ class UserCreateSerializer(BaseUserCreateSerializer):
     class Meta(BaseUserCreateSerializer.Meta):
         fields = ['id', 'username', 'password', 'email', 'first_name', 'last_name']
         read_only_fields = ['id']
+
+
+class ProfileSerializer(serializers.ModelSerializer):
+    user_id = serializers.IntegerField()
+    class Meta:
+        model = Profile
+        fields = ['id', 'user_id', 'role', 'profile_picture']
 
 
 class CandidateSerializer(serializers.ModelSerializer):
