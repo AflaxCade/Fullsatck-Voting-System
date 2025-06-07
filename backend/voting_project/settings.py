@@ -159,6 +159,11 @@ SIMPLE_JWT = {
     "BLACKLIST_AFTER_ROTATION": False,
     "ALGORITHM": "HS256",
     "SIGNING_KEY": settings.SECRET_KEY,
-    "AUTH_HEADER_TYPES": ("JWT",),
-    
+    "AUTH_HEADER_TYPES": ("JWT",), 
+}
+
+DJOSER = {
+    'SERIALIZERS': {
+        'user_create': 'voting.serializers.UserCreateSerializer',
+    }
 }

@@ -19,7 +19,7 @@ class UserAdmin(BaseUserAdmin):
 
 @admin.register(Profile)
 class ProfileI(admin.ModelAdmin):
-    list_display = ['user','first_name', 'last_name', 'profile_picture']
+    list_display = ['user','first_name', 'last_name', 'role', 'profile_picture']
     autocomplete_fields = ['user']
 
 
