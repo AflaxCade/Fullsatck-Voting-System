@@ -41,7 +41,7 @@ class Candidate(models.Model):
     name = models.CharField(max_length=100)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES)
     campaign_slogan = models.CharField(max_length=200)
-    photo = models.ImageField(upload_to='candidate_photos/', validators=[validate_file_size])
+    photo = models.ImageField(upload_to='candidate_photos/', validators=[validate_file_size], default="profile_pictures/profile.jpg")
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
