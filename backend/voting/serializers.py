@@ -15,7 +15,7 @@ class UserSerializer(BaseUserSerializer):
 
 
 class ProfileSerializer(serializers.ModelSerializer):
-    user_id = serializers.IntegerField()
+    user_id = serializers.IntegerField(read_only=True)
     class Meta:
         model = Profile
         fields = ['id', 'user_id', 'role', 'profile_picture']
