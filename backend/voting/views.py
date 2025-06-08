@@ -1,11 +1,10 @@
 from rest_framework import viewsets
-from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin, UpdateModelMixin
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.decorators import action
-from .serializers import CandidateSerializer, ProfileSerializer
+from .serializers import CandidateSerializer, ProfileSerializer, VoteSerializer
 from .pagination import DefaultPagination
-from .models import Candidate, Profile
+from .models import Candidate, Profile, Vote
 
 # Create your views here.
 
@@ -38,3 +37,15 @@ class ProfileViewSet(viewsets.ModelViewSet):
             return Response(serializer.data)
 
 
+class VoteViewSet(viewsets.ModelViewSet):
+    serializer_class = VoteSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_staff:
+            return Vote.objects.select_related('candidate')
+        return Vote.objects.filter(voter=user).select_related('candidate')
+
+    # def perform_create(self, serializer):
+    #     serializer.save(voter=self.request.user)

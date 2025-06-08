@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Candidate,Profile
+from .models import Candidate,Profile, Vote
 from djoser.serializers import UserSerializer as BaseUserSerializer,  UserCreateSerializer as BaseUserCreateSerializer
 
 
@@ -28,3 +28,15 @@ class CandidateSerializer(serializers.ModelSerializer):
         model = Candidate
         fields = ['id', 'name', 'role', 'role_display', 'campaign_slogan', 'photo', 'is_active', 'created_at']
         read_only_fields = ['id', 'created_at', 'is_active']
+
+
+class SimpleCandidateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Candidate
+        fields = ['id', 'name', 'role']
+
+class VoteSerializer(serializers.ModelSerializer):
+    candidate = SimpleCandidateSerializer(read_only=True)
+    class Meta:
+        model = Vote
+        fields = ['id', 'voter', 'candidate', 'timestamp']
