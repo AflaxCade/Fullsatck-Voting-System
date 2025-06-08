@@ -1,7 +1,7 @@
 from rest_framework import viewsets
 from rest_framework.mixins import CreateModelMixin, RetrieveModelMixin, UpdateModelMixin
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.decorators import action
 from .serializers import CandidateSerializer, ProfileSerializer
 from .pagination import DefaultPagination
@@ -19,12 +19,12 @@ class CandidateViewSet(viewsets.ModelViewSet):
         return self.queryset.filter(is_active=True)
     
 
-class ProfileViewSet(CreateModelMixin, RetrieveModelMixin, UpdateModelMixin, viewsets.GenericViewSet):
+class ProfileViewSet(viewsets.ModelViewSet):
     queryset = Profile.objects.all()
     serializer_class = ProfileSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAdminUser]
 
-    @action(detail=False, methods=['GET', 'PUT'])
+    @action(detail=False, methods=['GET', 'PUT'], permission_classes=[IsAuthenticated])
     def me(self, request):
         (profile, created) = Profile.objects.get_or_create(user_id=request.user.id)
         if request.method == 'GET':
