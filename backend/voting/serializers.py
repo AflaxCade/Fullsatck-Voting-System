@@ -40,3 +40,17 @@ class VoteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Vote
         fields = ['id', 'voter', 'candidate', 'timestamp']
+
+
+class CreateVoteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Vote
+        fields = ['candidate']
+
+    def save(self, **kwargs):
+        user = self.context['user']
+        candidate = self.validated_data['candidate']
+        if Vote.objects.filter(voter=user, candidate__role=candidate.role).exists():
+            raise serializers.ValidationError("You have already voted for this role.")
+        vote, created = Vote.objects.get_or_create(voter=user, candidate=candidate)
+        return vote

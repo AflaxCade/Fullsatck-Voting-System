@@ -25,7 +25,7 @@ class ProfileI(admin.ModelAdmin):
 
 @admin.register(Candidate)
 class CandidateAdmin(admin.ModelAdmin):
-    list_display = ['name', 'role', 'campaign_slogan', 'is_active', 'created_at', 'votes']
+    list_display = ['id', 'name', 'role', 'campaign_slogan', 'is_active', 'created_at', 'votes']
     list_editable = ['is_active', 'role']
     list_filter = ['role', 'is_active']
     search_fields = ['name', 'campaign_slogan']
