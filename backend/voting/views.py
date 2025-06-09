@@ -2,7 +2,7 @@ from rest_framework import viewsets
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.decorators import action
-from .serializers import CandidateSerializer, ProfileSerializer, VoteSerializer, CreateVoteSerializer
+from .serializers import CandidateSerializer, ProfileSerializer, VoteSerializer, CreateVoteSerializer, UpadatedVoteSerializer
 from .pagination import DefaultPagination
 from .models import Candidate, Profile, Vote
 
@@ -25,7 +25,7 @@ class ProfileViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['GET', 'PUT'], permission_classes=[IsAuthenticated])
     def me(self, request):
-        (profile, created) = Profile.objects.get_or_create(user_id=request.user.id)
+        profile = Profile.objects.get(user_id=request.user.id)
         if request.method == 'GET':
             serializer = ProfileSerializer(profile)
             return Response(serializer.data)
@@ -55,6 +55,8 @@ class VoteViewSet(viewsets.ModelViewSet):
     def get_serializer_class(self):
         if self.request.method == 'POST':
             return CreateVoteSerializer
+        elif self.request.method in ['PATCH']:
+            return UpadatedVoteSerializer
         return VoteSerializer
 
     def get_queryset(self):
