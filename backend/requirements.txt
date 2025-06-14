@@ -5,6 +5,7 @@ charset-normalizer==3.4.2
 cryptography==45.0.3
 defusedxml==0.7.1
 Django==5.2.2
+django-cleanup==9.0.0
 django-cors-headers==4.7.0
 django-debug-toolbar==5.2.0
 djangorestframework==3.16.0
