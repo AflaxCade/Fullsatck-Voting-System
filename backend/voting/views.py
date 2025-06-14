@@ -2,7 +2,7 @@ from rest_framework import viewsets
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.decorators import action
-from .serializers import CandidateSerializer, ProfileSerializer, VoteSerializer, CreateVoteSerializer, UpadatedVoteSerializer
+from .serializers import CandidateSerializer, ProfileSerializer, VoteSerializer, CreateVoteSerializer, UpdatedVoteSerializer
 from .pagination import DefaultPagination
 from .models import Candidate, Profile, Vote
 

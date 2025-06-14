@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.db.models import Count
 from django.utils.html import format_html
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import User, Profile, Candidate, Vote
+from .models import User, Profile, Candidate, Vote, Election
 
 # Register your models here.
 @admin.register(User)
@@ -43,6 +43,16 @@ class CandidateAdmin(admin.ModelAdmin):
     def votes(self, obj):
         # return the annotated field
         return obj.votes_count
+    
+
+@admin.register(Election)
+class ElectionAdmin(admin.ModelAdmin):
+    list_display = ['id', 'election_type', 'start_date', 'end_date', 'created_at', 'is_active']
+    list_filter = ['election_type', 'is_active', 'start_date', 'end_date']
+    search_fields = ['election_type']
+    ordering = ['-created_at']
+    list_per_page = 10
+
 
 @admin.register(Vote)
 class VoteAdmin(admin.ModelAdmin):
