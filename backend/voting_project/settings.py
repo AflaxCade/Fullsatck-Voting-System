@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'djoser',
     'debug_toolbar',
+    'django_cleanup.apps.CleanupConfig',
 
     # Custom apps
     'voting'
