@@ -49,8 +49,30 @@ class Candidate(models.Model):
         return f"{self.name} - {self.get_role_display()}"
     
 
+class Election(models.Model):
+    ELECTION_TYPE_CHOICES = [
+        ('PR', 'Presidential'),
+        ('VP', 'Vice Presidential'),
+        ('SC', 'Secretary'),
+    ]
+    
+    election_type = models.CharField(max_length=2, choices=ELECTION_TYPE_CHOICES)
+    candidates = models.ManyToManyField('Candidate', related_name='elections')
+    is_active = models.BooleanField(default=True)
+    start_date = models.DateTimeField(null=True, blank=True)
+    end_date = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('election_type', 'start_date', 'end_date')
+
+    def __str__(self):
+        return f"{self.get_election_type_display()} Election"
+    
+
 class Vote(models.Model):
     voter = models.ForeignKey(User,on_delete=models.CASCADE)
+    election = models.ForeignKey(Election, on_delete=models.CASCADE)
     candidate = models.ForeignKey(Candidate, on_delete=models.CASCADE)
     timestamp = models.DateTimeField(auto_now_add=True)
 
