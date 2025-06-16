@@ -16,6 +16,7 @@ class UserAdmin(BaseUserAdmin):
             },
         ),
     )
+    list_per_page = 20
 
 @admin.register(Profile)
 class ProfileI(admin.ModelAdmin):
@@ -47,11 +48,12 @@ class CandidateAdmin(admin.ModelAdmin):
 
 @admin.register(Election)
 class ElectionAdmin(admin.ModelAdmin):
-    list_display = ['id', 'election_type', 'start_date', 'end_date', 'created_at', 'is_active']
+    list_display = ['id', 'election_type', 'start_date', 'end_date', 'is_active', 'created_at']
     list_filter = ['election_type', 'is_active', 'start_date', 'end_date']
     search_fields = ['election_type']
     ordering = ['-created_at']
     list_per_page = 10
+    autocomplete_fields = ['candidates']
 
 
 @admin.register(Vote)
