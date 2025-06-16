@@ -2,9 +2,9 @@ from rest_framework import viewsets
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.decorators import action
-from .serializers import CandidateSerializer, ProfileSerializer, VoteSerializer, CreateVoteSerializer, UpdatedVoteSerializer
+from .serializers import CandidateSerializer, ProfileSerializer, VoteSerializer, CreateVoteSerializer, UpdatedVoteSerializer,ElectionSerializer, CreateElectionSerializer
 from .pagination import DefaultPagination
-from .models import Candidate, Profile, Vote
+from .models import Candidate, Profile, Vote, Election
 
 # Create your views here.
 
@@ -35,6 +35,24 @@ class ProfileViewSet(viewsets.ModelViewSet):
             serializer.is_valid(raise_exception=True)
             serializer.save()
             return Response(serializer.data)
+        
+
+class ElectionViewSet(viewsets.ModelViewSet):
+    queryset = Election.objects.prefetch_related('candidates')
+    serializer_class = ElectionSerializer
+    pagination_class = DefaultPagination
+
+    def create(self, request, *args, **kwargs):
+        serializer = CreateElectionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        election = serializer.save()
+        serializer = ElectionSerializer(election)
+        return Response(serializer.data)
+    
+    def get_serializer_class(self):
+        if self.request.method == 'POST':
+            return CreateElectionSerializer
+        return ElectionSerializer
 
 
 class VoteViewSet(viewsets.ModelViewSet):
@@ -56,7 +74,7 @@ class VoteViewSet(viewsets.ModelViewSet):
         if self.request.method == 'POST':
             return CreateVoteSerializer
         elif self.request.method in ['PATCH']:
-            return UpadatedVoteSerializer
+            return UpdatedVoteSerializer
         return VoteSerializer
 
     def get_queryset(self):
