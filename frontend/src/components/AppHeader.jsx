@@ -26,23 +26,23 @@ function AppHeader({
   };
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 border-b bg-background px-4">
-      <SidebarTrigger className="-ml-1" />
+    <header className="flex h-16 shrink-0 items-center gap-2 border-b bg-background px-4 min-w-0">
+      <SidebarTrigger className="-ml-1 flex-shrink-0" />
 
-      <div className="flex flex-1 items-center gap-2">
-        <div className="relative flex-1 max-w-md">
+      <div className="flex flex-1 items-center gap-2 min-w-0">
+        <div className="relative flex-1 max-w-md min-w-0">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
             placeholder={searchPlaceholder}
-            className="pl-8"
+            className="pl-8 w-full"
             value={searchValue}
             onChange={(e) => onSearchChange?.(e.target.value)}
           />
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-shrink-0">
         <Button
           variant="ghost"
           size="icon"
@@ -57,7 +57,7 @@ function AppHeader({
           <span className="sr-only">Toggle theme</span>
         </Button>
 
-        <Button variant="ghost" size="icon" className="h-8 w-8">
+        <Button variant="ghost" size="icon" className="h-8 w-8 hidden sm:flex">
           <Bell className="h-4 w-4" />
           <span className="sr-only">Notifications</span>
         </Button>
@@ -66,7 +66,7 @@ function AppHeader({
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-8 w-8 rounded-full">
               <Avatar className="h-8 w-8">
-                <AvatarImage src="/placeholder.svg" alt="Profile" />
+                <AvatarImage src="/placeholder.svg?height=32&width=32" alt="Profile" />
                 <AvatarFallback>AD</AvatarFallback>
               </Avatar>
             </Button>

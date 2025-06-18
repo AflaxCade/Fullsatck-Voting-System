@@ -7,13 +7,13 @@ function DashboardLayout({ children, searchPlaceholder, searchValue, onSearchCha
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <AppHeader
           searchPlaceholder={searchPlaceholder}
           searchValue={searchValue}
           onSearchChange={onSearchChange}
         />
-        <div className="flex flex-1 flex-col gap-4 p-4">{children}</div>
+        <div className="flex flex-1 flex-col gap-4 p-4 min-w-0 overflow-x-hidden">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );
