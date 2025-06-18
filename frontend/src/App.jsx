@@ -1,11 +1,14 @@
-import { Button } from "@/components/ui/button"
+import { Routes, Route } from "react-router";
+import Dashboard from "./pages/Dashboard";
+import Candidate from "./pages/Candidate";
 
 function App() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-svh">
-      <Button>Click me</Button>
-    </div>
-  )
+    <Routes>
+        <Route path="/" element={<Dashboard />} />
+        {/* <Route path="candidate" element={<Candidate />} /> */}
+    </Routes>
+  );
 }
 
-export default App
+export default App;
