@@ -6,7 +6,7 @@ function App() {
   return (
     <Routes>
         <Route path="/" element={<Dashboard />} />
-        {/* <Route path="candidate" element={<Candidate />} /> */}
+        <Route path="candidates" element={<Candidate />} />
     </Routes>
   );
 }
