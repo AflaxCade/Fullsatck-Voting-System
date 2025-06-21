@@ -64,7 +64,7 @@ import { Label } from "@/components/ui/label";
 import DashboardLayout from "@/components/DashboardLayout";
 import { candidatesData } from "../data/dummy";
 import { CandidateDetailsModal } from "../components/candidate-details-modal";
-import { AddCandidateModal } from "../components/add-candidate-modal";
+import AddCandidateModal from "../components/AddCandidateModal";
 import { EditCandidateModal } from "../components/edit-candidate-modal";
 import DeleteCandidateDialog  from "../components/DeleteCandidateDialog";
 import Pagination from "../components/Pagination";
