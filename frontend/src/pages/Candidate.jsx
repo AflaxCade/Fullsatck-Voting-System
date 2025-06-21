@@ -66,7 +66,7 @@ import { candidatesData } from "../data/dummy";
 import { CandidateDetailsModal } from "../components/candidate-details-modal";
 import { AddCandidateModal } from "../components/add-candidate-modal";
 import { EditCandidateModal } from "../components/edit-candidate-modal";
-import { DeleteCandidateDialog } from "../components/delete-candidate-dialog";
+import DeleteCandidateDialog  from "../components/DeleteCandidateDialog";
 import Pagination from "../components/Pagination";
 
 const uniqueParties = Array.from(new Set(candidatesData.map((c) => c.party)));
