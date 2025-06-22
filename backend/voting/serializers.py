@@ -60,6 +60,15 @@ class CreateElectionSerializer(serializers.ModelSerializer):
         fields = ['election_type', 'candidates', 'start_date', 'end_date']
 
 
+class UpdateElectionSerializer(serializers.ModelSerializer):
+    candidates = serializers.PrimaryKeyRelatedField(many=True, queryset=Candidate.objects.all())
+
+    class Meta:
+        model = Election
+        fields = ['election_type', 'candidates', 'start_date', 'end_date', 'is_active']
+        read_only_fields = ['id', 'created_at']
+
+
 class VoteSerializer(serializers.ModelSerializer):
     candidate = SimpleCandidateSerializer(read_only=True)
     class Meta:
