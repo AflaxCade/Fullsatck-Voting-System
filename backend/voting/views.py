@@ -2,7 +2,16 @@ from rest_framework import viewsets
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.decorators import action
-from .serializers import CandidateSerializer, UpdateCandidateSerializer, ProfileSerializer, VoteSerializer, CreateVoteSerializer,ElectionSerializer, CreateElectionSerializer
+from .serializers import (
+    CandidateSerializer,
+    UpdateCandidateSerializer,
+    ProfileSerializer,
+    VoteSerializer,
+    CreateVoteSerializer,
+    ElectionSerializer,
+    CreateElectionSerializer,
+    UpdateElectionSerializer,
+)
 from .pagination import DefaultPagination
 from .models import Candidate, Profile, Vote, Election
 
@@ -48,9 +57,12 @@ class ProfileViewSet(viewsets.ModelViewSet):
         
 
 class ElectionViewSet(viewsets.ModelViewSet):
-    queryset = Election.objects.prefetch_related('candidates')
-    serializer_class = ElectionSerializer
     pagination_class = DefaultPagination
+
+    def get_permissions(self):
+        if self.request.method in ['POST', 'PUT', 'PATCH', 'DELETE']:
+            return [IsAdminUser()]
+        return [IsAuthenticated()]
 
     def create(self, request, *args, **kwargs):
         serializer = CreateElectionSerializer(data=request.data)
@@ -62,7 +74,14 @@ class ElectionViewSet(viewsets.ModelViewSet):
     def get_serializer_class(self):
         if self.request.method == 'POST':
             return CreateElectionSerializer
+        elif self.request.method in ['PATCH', 'PUT']:
+            return UpdateElectionSerializer
         return ElectionSerializer
+    
+    def get_queryset(self):
+        if self.request.user.is_staff:
+            return Election.objects.prefetch_related('candidates')
+        return Election.objects.filter(is_active=True).prefetch_related('candidates')
 
 
 class VoteViewSet(viewsets.ModelViewSet):
