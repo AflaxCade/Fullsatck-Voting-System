@@ -72,9 +72,3 @@ class CreateVoteSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("You have already voted for this role.")
         vote, created = Vote.objects.get_or_create(voter=user, candidate=candidate)
         return vote
-
-
-class UpdatedVoteSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Vote
-        fields = ['candidate']

@@ -2,7 +2,7 @@ from rest_framework import viewsets
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.decorators import action
-from .serializers import CandidateSerializer, ProfileSerializer, VoteSerializer, CreateVoteSerializer, UpdatedVoteSerializer,ElectionSerializer, CreateElectionSerializer
+from .serializers import CandidateSerializer, ProfileSerializer, VoteSerializer, CreateVoteSerializer,ElectionSerializer, CreateElectionSerializer
 from .pagination import DefaultPagination
 from .models import Candidate, Profile, Vote, Election
 
@@ -56,10 +56,10 @@ class ElectionViewSet(viewsets.ModelViewSet):
 
 
 class VoteViewSet(viewsets.ModelViewSet):
-    http_method_names = ['get', 'post', 'patch', 'delete', 'head', 'options']
+    http_method_names = ['get', 'post', 'delete', 'head', 'options']
 
     def get_permissions(self):
-        if self.request.method in ['PATCH', 'DELETE']:
+        if self.request.method in ['DELETE']:
             return [IsAdminUser()]
         return [IsAuthenticated()]
 
@@ -73,8 +73,6 @@ class VoteViewSet(viewsets.ModelViewSet):
     def get_serializer_class(self):
         if self.request.method == 'POST':
             return CreateVoteSerializer
-        elif self.request.method in ['PATCH']:
-            return UpdatedVoteSerializer
         return VoteSerializer
 
     def get_queryset(self):
