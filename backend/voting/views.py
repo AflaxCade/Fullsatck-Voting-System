@@ -2,20 +2,30 @@ from rest_framework import viewsets
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.decorators import action
-from .serializers import CandidateSerializer, ProfileSerializer, VoteSerializer, CreateVoteSerializer,ElectionSerializer, CreateElectionSerializer
+from .serializers import CandidateSerializer, UpdateCandidateSerializer, ProfileSerializer, VoteSerializer, CreateVoteSerializer,ElectionSerializer, CreateElectionSerializer
 from .pagination import DefaultPagination
 from .models import Candidate, Profile, Vote, Election
 
 # Create your views here.
 
 class CandidateViewSet(viewsets.ModelViewSet):
-    queryset = Candidate.objects.all()
-    serializer_class = CandidateSerializer
+    http_method_names = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options']
     pagination_class = DefaultPagination
-    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method in ['POST', 'PUT', 'PATCH', 'DELETE']:
+            return [IsAdminUser()]
+        return [IsAuthenticated()]
 
     def get_queryset(self):
-        return self.queryset.filter(is_active=True)
+        if self.request.user.is_staff:
+            return Candidate.objects.all()
+        return Candidate.objects.filter(is_active=True)
+    
+    def get_serializer_class(self):
+        if self.request.method in ['PATCH', 'PUT']:
+            return UpdateCandidateSerializer
+        return CandidateSerializer
     
 
 class ProfileViewSet(viewsets.ModelViewSet):

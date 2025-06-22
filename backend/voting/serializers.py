@@ -29,6 +29,13 @@ class CandidateSerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'role', 'role_display', 'campaign_slogan', 'photo', 'is_active', 'created_at']
         read_only_fields = ['id', 'created_at', 'is_active']
 
+class UpdateCandidateSerializer(serializers.ModelSerializer):
+    role_display = serializers.CharField(source='get_role_display', read_only=True)
+    class Meta:
+        model = Candidate
+        fields = ['id', 'name', 'role', 'role_display', 'campaign_slogan', 'photo', 'is_active']
+        read_only_fields = ['id', 'created_at']
+
 
 class SimpleCandidateSerializer(serializers.ModelSerializer):
     class Meta:
