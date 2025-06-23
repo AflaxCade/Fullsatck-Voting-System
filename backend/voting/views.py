@@ -38,9 +38,10 @@ class CandidateViewSet(viewsets.ModelViewSet):
     
 
 class ProfileViewSet(viewsets.ModelViewSet):
-    queryset = Profile.objects.all()
+    queryset = Profile.objects.select_related('user')
     serializer_class = ProfileSerializer
     permission_classes = [IsAdminUser]
+    pagination_class = DefaultPagination
 
     @action(detail=False, methods=['GET', 'PUT'], permission_classes=[IsAuthenticated])
     def me(self, request):
