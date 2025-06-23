@@ -59,7 +59,7 @@ class ElectionAdmin(admin.ModelAdmin):
 @admin.register(Vote)
 class VoteAdmin(admin.ModelAdmin):
     list_display = ['voter', 'candidate', 'timestamp']
-    list_filter = ['candidate', 'timestamp']
+    list_filter = ['timestamp']
     autocomplete_fields = ['candidate', 'voter']
     search_fields = ['voter__username', 'candidate__name']
     ordering = ['-timestamp']
