@@ -77,7 +77,7 @@ class Vote(models.Model):
     timestamp = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ('voter', 'candidate')
+        unique_together = ('voter', 'election')
 
     def __str__(self):
         return f"{self.voter.username} voted for {self.candidate.name}"

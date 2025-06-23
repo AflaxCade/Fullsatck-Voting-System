@@ -16,9 +16,13 @@ class UserSerializer(BaseUserSerializer):
 
 class ProfileSerializer(serializers.ModelSerializer):
     user_id = serializers.IntegerField(read_only=True)
+    first_name = serializers.CharField(source='user.first_name', read_only=True)
+    last_name = serializers.CharField(source='user.last_name', read_only=True)
+    email = serializers.EmailField(source='user.email', read_only=True)
+
     class Meta:
         model = Profile
-        fields = ['id', 'user_id', 'role', 'profile_picture']
+        fields = ['id', 'user_id', 'role', 'first_name', 'last_name', 'email', 'profile_picture']
 
 
 class CandidateSerializer(serializers.ModelSerializer):
