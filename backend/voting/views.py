@@ -14,6 +14,7 @@ from .serializers import (
 )
 from .pagination import DefaultPagination
 from .models import Candidate, Profile, Vote, Election
+from django.db.models import Count, Prefetch
 
 # Create your views here.
 
@@ -27,9 +28,10 @@ class CandidateViewSet(viewsets.ModelViewSet):
         return [IsAuthenticated()]
 
     def get_queryset(self):
+        base_queryset = Candidate.objects.annotate(vote_count=Count('vote'))
         if self.request.user.is_staff:
-            return Candidate.objects.all()
-        return Candidate.objects.filter(is_active=True)
+            return base_queryset
+        return base_queryset.filter(is_active=True)
     
     def get_serializer_class(self):
         if self.request.method in ['PATCH', 'PUT']:
@@ -80,9 +82,11 @@ class ElectionViewSet(viewsets.ModelViewSet):
         return ElectionSerializer
     
     def get_queryset(self):
+        candidate_qs = Candidate.objects.annotate(vote_count=Count('vote'))
         if self.request.user.is_staff:
-            return Election.objects.prefetch_related('candidates')
-        return Election.objects.filter(is_active=True).prefetch_related('candidates')
+            return Election.objects.prefetch_related(Prefetch('candidates', queryset=candidate_qs))
+        return Election.objects.filter(is_active=True).prefetch_related(
+            Prefetch('candidates', queryset=candidate_qs.filter(is_active=True)))
 
 
 class VoteViewSet(viewsets.ModelViewSet):
