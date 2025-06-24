@@ -94,12 +94,20 @@ class ElectionViewSet(viewsets.ModelViewSet):
 
 
 class VoteViewSet(viewsets.ModelViewSet):
-    http_method_names = ["get", "post", "delete", "head", "options"]
+    http_method_names = ["get", "post", "head", "options"]
+    pagination_class = DefaultPagination
+    permission_classes = [IsAuthenticated]
 
-    def get_permissions(self):
-        if self.request.method in ["DELETE"]:
-            return [IsAdminUser()]
-        return [IsAuthenticated()]
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_staff:
+            return Vote.objects.select_related("candidate", "election")
+        return Vote.objects.filter(voter=user).select_related("candidate", "election")
+
+    def get_serializer_class(self):
+        if self.request.method == "POST":
+            return CreateVoteSerializer
+        return VoteSerializer
 
     def create(self, request, *args, **kwargs):
         serializer = CreateVoteSerializer(
@@ -109,14 +117,3 @@ class VoteViewSet(viewsets.ModelViewSet):
         vote = serializer.save()
         serializer = VoteSerializer(vote)
         return Response(serializer.data)
-
-    def get_serializer_class(self):
-        if self.request.method == "POST":
-            return CreateVoteSerializer
-        return VoteSerializer
-
-    def get_queryset(self):
-        user = self.request.user
-        if user.is_staff:
-            return Vote.objects.select_related("candidate")
-        return Vote.objects.filter(voter=user).select_related("candidate")
