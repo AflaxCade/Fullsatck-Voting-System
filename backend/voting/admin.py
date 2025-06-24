@@ -39,6 +39,14 @@ class ProfileI(admin.ModelAdmin):
         "profile_picture",
     ]
     autocomplete_fields = ["user"]
+    list_per_page = 20
+    ordering = ["user_id"]
+    search_fields = [
+        "user__username",
+        "user__email",
+        "user__first_name",
+        "user__last_name",
+    ]
 
 
 @admin.register(Candidate)
@@ -57,7 +65,7 @@ class CandidateAdmin(admin.ModelAdmin):
     search_fields = ["name", "campaign_slogan"]
     ordering = ["-created_at"]
     readonly_fields = ["created_at"]
-    list_per_page = 10
+    list_per_page = 20
 
     def get_queryset(self, request):
         # annotate the queryset with a 'votes_count' field
@@ -82,16 +90,17 @@ class ElectionAdmin(admin.ModelAdmin):
         "created_at",
     ]
     list_filter = ["election_type", "is_active", "start_date", "end_date"]
+    list_editable = ["is_active"]
     search_fields = ["election_type"]
     ordering = ["-created_at"]
-    list_per_page = 10
+    list_per_page = 20
     autocomplete_fields = ["candidates"]
 
 
 @admin.register(Vote)
 class VoteAdmin(admin.ModelAdmin):
-    list_display = ["voter", "candidate", "timestamp"]
-    list_filter = ["timestamp"]
+    list_display = ["id", "voter", "election", "candidate", "timestamp"]
+    list_filter = ["election", "timestamp"]
     autocomplete_fields = ["candidate", "voter"]
     search_fields = ["voter__username", "candidate__name"]
     ordering = ["-timestamp"]
