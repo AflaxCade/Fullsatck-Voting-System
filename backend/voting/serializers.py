@@ -4,6 +4,7 @@ from djoser.serializers import (
     UserSerializer as BaseUserSerializer,
     UserCreateSerializer as BaseUserCreateSerializer,
 )
+from django.utils import timezone
 
 
 class UserCreateSerializer(BaseUserCreateSerializer):
@@ -123,23 +124,55 @@ class UpdateElectionSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "created_at"]
 
 
+class SimpleElectionSerializer(serializers.ModelSerializer):
+    election_type = serializers.CharField(
+        source="get_election_type_display", read_only=True
+    )
+
+    class Meta:
+        model = Election
+        fields = [
+            "id",
+            "election_type",
+        ]
+
+
 class VoteSerializer(serializers.ModelSerializer):
     candidate = SimpleCandidateSerializer(read_only=True)
+    election = SimpleElectionSerializer(read_only=True)
 
     class Meta:
         model = Vote
-        fields = ["id", "voter", "candidate", "timestamp"]
+        fields = ["id", "voter", "election", "candidate", "timestamp"]
 
 
 class CreateVoteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Vote
-        fields = ["candidate"]
+        fields = ["election", "candidate"]
 
     def save(self, **kwargs):
         user = self.context["user"]
+        election = self.validated_data["election"]
         candidate = self.validated_data["candidate"]
-        if Vote.objects.filter(voter=user, candidate__role=candidate.role).exists():
-            raise serializers.ValidationError("You have already voted for this role.")
-        vote, created = Vote.objects.get_or_create(voter=user, candidate=candidate)
+
+        # Ensure that candidate belongs to the election
+        if not election.candidates.filter(id=candidate.id).exists():
+            raise serializers.ValidationError(
+                "The selected candidate does not belong to the specified election."
+            )
+
+        # Only allow voting during the active period
+        now = timezone.now()
+        if not (election.is_active and election.start_date <= now <= election.end_date):
+            raise serializers.ValidationError("Voting is not allowed at this time.")
+
+        # Check if the user has already voted in this election
+        if Vote.objects.filter(voter=user, election=election).exists():
+            raise serializers.ValidationError(
+                "You have already voted in this election."
+            )
+
+        # Create the vote
+        vote = Vote.objects.create(voter=user, election=election, candidate=candidate)
         return vote
