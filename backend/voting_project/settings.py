@@ -167,5 +167,6 @@ DJOSER = {
     'SERIALIZERS': {
         'user_create': 'voting.serializers.UserCreateSerializer',
         'current_user': 'voting.serializers.UserSerializer',
+        'user': 'voting.serializers.UserSerializer',
     }
 }
