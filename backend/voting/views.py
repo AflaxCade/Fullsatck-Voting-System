@@ -1,5 +1,4 @@
 from django.utils import timezone
-from django.utils.timezone import localtime, now
 from rest_framework import viewsets
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
