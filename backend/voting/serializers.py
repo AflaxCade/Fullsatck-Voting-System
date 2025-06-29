@@ -20,9 +20,9 @@ class UserSerializer(BaseUserSerializer):
 
 class ProfileSerializer(serializers.ModelSerializer):
     user_id = serializers.IntegerField(read_only=True)
-    first_name = serializers.CharField(source="user.first_name", read_only=True)
-    last_name = serializers.CharField(source="user.last_name", read_only=True)
-    email = serializers.EmailField(source="user.email", read_only=True)
+    first_name = serializers.CharField(source="user.first_name", required=False, allow_blank=True)
+    last_name = serializers.CharField(source="user.last_name", required=False, allow_blank=True)
+    email = serializers.EmailField(source="user.email", required=False)
 
     class Meta:
         model = Profile
@@ -35,6 +35,24 @@ class ProfileSerializer(serializers.ModelSerializer):
             "email",
             "profile_picture",
         ]
+        read_only_fields = ["role"]
+
+    def update(self, instance, validated_data):
+        user_data = validated_data.pop('user', {})
+        user = instance.user
+
+        if 'first_name' in user_data:
+            user.first_name = user_data['first_name']
+        if 'last_name' in user_data:
+            user.last_name = user_data['last_name']
+        if 'email' in user_data:
+            user.email = user_data['email']
+
+        user.save()
+
+        instance = super().update(instance, validated_data)
+
+        return instance
 
 
 class CandidateSerializer(serializers.ModelSerializer):

@@ -1,4 +1,5 @@
 from django.utils import timezone
+from django.shortcuts import get_object_or_404
 from rest_framework import viewsets
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
@@ -28,18 +29,38 @@ class ProfileViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAdminUser]
     pagination_class = DefaultPagination
 
-    @action(detail=False, methods=["GET", "PUT"], permission_classes=[IsAuthenticated])
+    def create(self, request, *args, **kwargs):
+        return Response(
+            {
+                "detail": "Profile creation is handled automatically and is not allowed via this endpoint."
+            },
+            status=status.HTTP_405_METHOD_NOT_ALLOWED,
+        )
+
+    @action(
+        detail=False,
+        methods=["GET", "PUT", "PATCH"],
+        permission_classes=[IsAuthenticated],
+    )
     def me(self, request):
-        profile = Profile.objects.get(user_id=request.user.id)
+        profile = get_object_or_404(
+            Profile.objects.select_related("user"), user=request.user
+        )
+
         if request.method == "GET":
-            serializer = ProfileSerializer(profile)
+            serializer = self.get_serializer(profile)
             return Response(serializer.data)
 
-        elif request.method == "PUT":
-            serializer = ProfileSerializer(profile, data=request.data)
+        elif request.method in ["PUT", "PATCH"]:
+            partial = request.method == "PATCH"
+            serializer = self.get_serializer(
+                profile, data=request.data, partial=partial
+            )
             serializer.is_valid(raise_exception=True)
             serializer.save()
             return Response(serializer.data)
+
+        return Response(status=status.HTTP_405_METHOD_NOT_ALLOWED)
 
 
 class CandidateViewSet(viewsets.ModelViewSet):
