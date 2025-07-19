@@ -1,0 +1,140 @@
+import React from "react";
+import { useState } from "react";
+import { Link } from "react-router";
+import { ArrowLeft, Mail, Send } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from 'sonner';
+
+function PasswordReset() {
+  const [email, setEmail] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isEmailSent, setIsEmailSent] = useState(false);
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      // Simulate sending reset email
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
+      setIsEmailSent(true);
+    toast.success("Password reset email sent! Please check your inbox for instructions to reset your password.");
+
+    } catch (error) {
+      toast.error("Error, Failed to send reset email. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (isEmailSent) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="space-y-1 text-center">
+            <div className="flex items-center justify-center mb-4">
+              <div className="bg-green-600 text-white p-3 rounded-full">
+                <Send className="h-8 w-8" />
+              </div>
+            </div>
+            <CardTitle className="text-2xl font-bold">
+              Check Your Email
+            </CardTitle>
+            <CardDescription>
+              We've sent password reset instructions to {email}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="text-center text-sm text-muted-foreground space-y-2">
+              <p>Didn't receive the email? Check your spam folder.</p>
+              <p>The link will expire in 24 hours.</p>
+            </div>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsEmailSent(false);
+                setEmail("");
+              }}
+              className="w-full"
+            >
+              Try Different Email
+            </Button>
+            <div className="text-center">
+              <Link
+                to="/login"
+                className="inline-flex items-center text-sm text-blue-600 hover:text-blue-500 hover:underline"
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Login
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="space-y-1 text-center">
+          <div className="flex items-center justify-center mb-4">
+            <div className="bg-blue-600 text-white p-3 rounded-full">
+              <Mail className="h-8 w-8" />
+            </div>
+          </div>
+          <CardTitle className="text-2xl font-bold">Forgot Password?</CardTitle>
+          <CardDescription>
+            Enter your email address and we'll send you a link to reset your
+            password
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <form onSubmit={handleResetPassword} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email Address</Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="Enter your email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="pl-10"
+                  required
+                />
+              </div>
+            </div>
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? "Sending..." : "Send Reset Link"}
+            </Button>
+          </form>
+
+          <div className="text-center">
+            <Link
+              to="/login"
+              className="inline-flex items-center text-sm text-blue-600 hover:text-blue-500 hover:underline"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Login
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export default PasswordReset;
