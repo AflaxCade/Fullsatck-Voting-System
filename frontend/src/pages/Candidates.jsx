@@ -74,7 +74,7 @@ const uniquePositions = Array.from(
   new Set(candidatesData.map((c) => c.position))
 );
 
-export default function Candidate() {
+export default function Candidates() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [searchTerm, setSearchTerm] = useState("");
