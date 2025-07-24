@@ -353,6 +353,18 @@ function Votes() {
             </Table>
           </div>
 
+          {/* Results info */}
+          <div className="flex items-center justify-between space-x-2 py-4">
+            <div className="text-sm text-muted-foreground">
+              Showing {startIndex + 1} to{" "}
+              {Math.min(endIndex, filteredVotes.length)} of{" "}
+              {filteredVotes.length} votes
+              {filteredVotes.length !== votesData.length && (
+                <span> (filtered from {votesData.length} total)</span>
+              )}
+            </div>
+          </div>
+
           {/* Pagination */}
           <Pagination
             currentPage={currentPage}
