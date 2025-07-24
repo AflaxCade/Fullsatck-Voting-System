@@ -455,6 +455,18 @@ function Users() {
             </Table>
           </div>
 
+          {/* Results info */}
+          <div className="flex items-center justify-between space-x-2 py-4">
+            <div className="text-sm text-muted-foreground">
+              Showing {startIndex + 1} to{" "}
+              {Math.min(endIndex, filteredUsers.length)} of{" "}
+              {filteredUsers.length} users
+              {filteredUsers.length !== usersData.length && (
+                <span> (filtered from {usersData.length} total)</span>
+              )}
+            </div>
+          </div>
+
           {/* Pagination */}
           <Pagination
             currentPage={currentPage}
