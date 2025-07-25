@@ -8,6 +8,7 @@ import Elections from "./pages/Elections";
 import Votes from "./pages/Votes";
 import Users from "./pages/Users";
 import Profile from "./pages/Profile";
+import Settings from "./pages/Settings";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="votes" element={<Votes />} />
         <Route path="users" element={<Users />} />
         <Route path="profile" element={<Profile />} />
+        <Route path="settings" element={<Settings />} />
         {/* Authentication routes */}
         <Route path="login" element={<Login />} />
         <Route path="password-reset" element={<PasswordReset />} />
