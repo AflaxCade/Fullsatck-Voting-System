@@ -1,7 +1,8 @@
 import React from "react";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import AuthContext from '../context/AuthContext'
 import { useNavigate, Link } from "react-router";
-import { Eye, EyeOff, Mail, Lock } from "lucide-react";
+import { Eye, EyeOff, User, Lock } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { FaFacebookF } from "react-icons/fa6";
 
@@ -18,29 +19,41 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
+import { useEffect } from "react";
 
 function Login() {
-  const [email, setEmail] = useState("");
+  const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleEmailLogin = async (e) => {
+  const { loginUser, logoutUser } = useContext(AuthContext);
+
+  useEffect(() => {
+    // If user is already logged in, log them out
+    if (localStorage.getItem("authTokens")) {
+      logoutUser();
+      toast.info("You have been logged out. Please log in again.");
+    }
+    // eslint-disable-next-line
+  }, []);
+
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
 
     // Simulate login process
     try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const success = await loginUser(userName, password);
 
-      if (email === "admin@voting.com" && password === "password") {
+      if (success) {
         toast.success(
-          "Login Successful! Welcome back! Redirecting to dashboard..."
+          "Login Successful! Welcome back!"
         );
-        // Redirect to dashboard
-        navigate("/");
+        await navigate("/");
       } else {
         toast.error(
           "Login Failed! Invalid email or password. Please try again."
@@ -48,6 +61,7 @@ function Login() {
       }
     } catch (error) {
       toast.error("Error, An error occurred during login. Please try again.");
+      console.error("Login error:", error);
     } finally {
       setIsLoading(false);
     }
@@ -89,17 +103,17 @@ function Login() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <form onSubmit={handleEmailLogin} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="username">Username</Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
-                  id="email"
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  id="username"
+                  type="text"
+                  placeholder="Enter your username"
+                  value={userName}
+                  onChange={(e) => setUserName(e.target.value)}
                   className="pl-10"
                   required
                 />
@@ -152,7 +166,17 @@ function Login() {
               </Link>
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? "Signing in..." : "Sign In"}
+              {isLoading ? (
+                <span>
+                  <svg className="animate-spin h-5 w-5 mr-2 inline-block text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                  </svg>
+                  Logging...
+                </span>
+              ) : (
+                'Login'
+              )}
             </Button>
           </form>
 
@@ -198,12 +222,6 @@ function Login() {
             >
               Sign up
             </Link>
-          </div>
-
-          <div className="text-center text-xs text-muted-foreground">
-            <p>Demo credentials:</p>
-            <p>Email: admin@voting.com</p>
-            <p>Password: password</p>
           </div>
         </CardContent>
       </Card>
