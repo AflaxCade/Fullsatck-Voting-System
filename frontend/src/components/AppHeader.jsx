@@ -1,4 +1,5 @@
-import React from "react";
+import  { useContext } from 'react'
+import AuthContext from '../context/AuthContext'
 import { Bell, Moon, Search, Sun } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -21,6 +22,7 @@ function AppHeader({
   onSearchChange,
 }) {
   const { theme, setTheme } = useTheme();
+  const { user, logoutUser } = useContext(AuthContext);
 
   const toggleTheme = () => {
     setTheme(theme === "dark" ? "light" : "dark");
@@ -77,7 +79,7 @@ function AppHeader({
               <div className="flex flex-col space-y-1">
                 <p className="text-sm font-medium leading-none">Admin User</p>
                 <p className="text-xs leading-none text-muted-foreground">
-                  admin@voteapp.com
+                  {user?.email || "No email provided"}
                 </p>
               </div>
             </DropdownMenuLabel>
@@ -89,7 +91,7 @@ function AppHeader({
               <Link to="/settings">Settings</Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Log out</DropdownMenuItem>
+            <DropdownMenuItem onClick={logoutUser}>Log out</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
