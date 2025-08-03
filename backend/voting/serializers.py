@@ -187,7 +187,7 @@ class CreateVoteSerializer(serializers.ModelSerializer):
         # Only allow voting during the active period
         now = timezone.now()
         if not (election.is_active and election.start_date <= now <= election.end_date):
-            raise serializers.ValidationError("Voting is not allowed at this time.")
+            raise serializers.ValidationError(f"Voting is only allowed between {election.start_date} and {election.end_date}.")
 
         # Check if the user has already voted in this election
         if Vote.objects.filter(voter=user, election=election).exists():
