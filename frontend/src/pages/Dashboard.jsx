@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Users, Vote, Calendar, TrendingUp, UserCheck } from "lucide-react";
 import {
   Bar,
@@ -20,7 +21,9 @@ import {
 } from "../components/ui/card";
 import { ChartContainer, ChartTooltip } from "../components/ui/chart";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "../components/ui/skeleton";
 import DashboardLayout from "../components/DashboardLayout";
+import useApi from '../hooks/useApi';
 
 const barChartData = [
   { month: "Jan", votes: 1200 },
@@ -49,6 +52,126 @@ const chartConfig = {
 };
 
 export default function Dashboard() {
+  const { fetchCandidates, fetchElections, fetchVotes, fetchUsers } = useApi();
+  const [stats, setStats] = useState({
+    candidates: 0,
+    elections: 0,
+    votes: 0,
+    users: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+
+  useEffect(() => {
+    const loadData = async () => {
+      setLoading(true);
+      try {
+        const [candidates, elections, votes, users] = await Promise.all([
+          fetchCandidates(),
+          fetchElections(),
+          fetchVotes(),
+          fetchUsers(),
+        ]);
+        setStats({
+          candidates: candidates.count,
+          elections: elections.count,
+          votes: votes.count,
+          users: users.count,
+
+        });
+      } catch (error) {
+        console.error('Failed to load dashboard data:', error);
+      }
+      setLoading(false);
+    };
+
+    loadData();
+  }, []);
+
+
+  // Loading skeleton component
+  // Loading skeleton component
+function DashboardSkeleton() {
+  return (
+    <DashboardLayout>
+      {/* Header Skeleton */}
+      <div className="flex items-center justify-between">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-4 w-96" />
+        </div>
+        <Skeleton className="h-6 w-24" />
+      </div>
+
+      {/* Stats Cards Skeleton */}
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Card key={i}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-4 w-4" />
+            </CardHeader>
+            <CardContent>
+              <Skeleton className="h-8 w-20 mb-2" />
+              <Skeleton className="h-3 w-32" />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Charts Skeleton */}
+      <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
+        {/* Bar Chart Skeleton */}
+        <Card className="min-w-0">
+          <CardHeader>
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-4 w-64" />
+          </CardHeader>
+          <CardContent className="p-6">
+            <Skeleton className="h-[250px] sm:h-[300px] w-full" />
+          </CardContent>
+        </Card>
+
+        {/* Pie Chart Skeleton */}
+        <Card className="min-w-0">
+          <CardHeader>
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-4 w-72" />
+          </CardHeader>
+          <CardContent className="p-6">
+            <Skeleton className="h-[250px] sm:h-[300px] w-full" />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Recent Activity Skeleton */}
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-6 w-32" />
+          <Skeleton className="h-4 w-64" />
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-4">
+                <Skeleton className="h-8 w-8 rounded-full flex-shrink-0" />
+                <div className="flex-1 min-w-0 space-y-2">
+                  <Skeleton className="h-4 w-64" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </DashboardLayout>
+  )
+}
+  // Show loading state
+ if (loading) {
+    return <DashboardSkeleton />
+  }
+
   return (
     <DashboardLayout>
       <div className="flex items-center justify-between">
@@ -66,13 +189,13 @@ export default function Dashboard() {
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Votes</CardTitle>
-            <Vote className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Total Candidates</CardTitle>
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">12,543</div>
+            <div className="text-2xl font-bold">{stats.candidates}</div>
             <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+20.1%</span> from last election
+              <span className="text-green-600">+5.2%</span> above average
             </p>
           </CardContent>
         </Card>
@@ -85,9 +208,22 @@ export default function Dashboard() {
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">3</div>
+            <div className="text-2xl font-bold">{stats.elections}</div>
             <p className="text-xs text-muted-foreground">
               <span className="text-blue-600">2</span> ending this week
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Votes</CardTitle>
+            <Vote className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.votes}</div>
+            <p className="text-xs text-muted-foreground">
+              <span className="text-green-600">+20.1%</span> from last election
             </p>
           </CardContent>
         </Card>
@@ -100,22 +236,9 @@ export default function Dashboard() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">8,429</div>
+            <div className="text-2xl font-bold">{stats.users}</div>
             <p className="text-xs text-muted-foreground">
               <span className="text-green-600">+12.5%</span> from last month
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Turnout Rate</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">74.2%</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+5.2%</span> above average
             </p>
           </CardContent>
         </Card>
