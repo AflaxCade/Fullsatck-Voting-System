@@ -5,6 +5,8 @@ from djoser.serializers import (
     UserCreateSerializer as BaseUserCreateSerializer,
 )
 from django.utils import timezone
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 
 class UserCreateSerializer(BaseUserCreateSerializer):
@@ -42,15 +44,17 @@ class ProfileSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         user_data = validated_data.pop('user', {})
         user = instance.user
+
+        new_username = user_data.get('username')
         
-        if 'username' in user_data:
-            user.username = user_data['username']
-        if 'first_name' in user_data:
-            user.first_name = user_data['first_name']
-        if 'last_name' in user_data:
-            user.last_name = user_data['last_name']
-        if 'email' in user_data:
-            user.email = user_data['email']
+        if new_username and new_username != user.username:
+            if User.objects.filter(username=new_username).exclude(id=user.id).exists():
+                raise serializers.ValidationError({"username": "This username is already taken."})
+
+        # Update fields safely
+        for field in ['username', 'first_name', 'last_name', 'email']:
+            if field in user_data:
+                setattr(user, field, user_data[field])
 
         user.save()
 
