@@ -82,6 +82,16 @@ class CandidateViewSet(viewsets.ModelViewSet):
         if self.request.method in ["PATCH", "PUT"]:
             return UpdateCandidateSerializer
         return CandidateSerializer
+    
+    @action(detail=False, methods=["get"], permission_classes=[IsAuthenticated])
+    def active(self, request):
+        queryset = Candidate.objects.filter(is_active=True).annotate(vote_count=Count("vote"))
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
 
 class ElectionViewSet(viewsets.ModelViewSet):
