@@ -52,9 +52,10 @@ const chartConfig = {
 };
 
 export default function Dashboard() {
-  const { fetchCandidates, fetchElections, fetchVotes, fetchUsers } = useApi();
+  const { fetchCandidates, fetchElections, fetchVotes, fetchUsers, fetchActiveCandidates } = useApi();
   const [stats, setStats] = useState({
     candidates: 0,
+    activeCandidates: 0,
     elections: 0,
     votes: 0,
     users: 0,
@@ -66,14 +67,16 @@ export default function Dashboard() {
     const loadData = async () => {
       setLoading(true);
       try {
-        const [candidates, elections, votes, users] = await Promise.all([
+        const [candidates, activeCandidates, elections, votes, users] = await Promise.all([
           fetchCandidates(),
+          fetchActiveCandidates(),
           fetchElections(),
           fetchVotes(),
           fetchUsers(),
         ]);
         setStats({
           candidates: candidates.count,
+          activeCandidates: activeCandidates.count,
           elections: elections.count,
           votes: votes.count,
           users: users.count,
@@ -195,7 +198,7 @@ function DashboardSkeleton() {
           <CardContent>
             <div className="text-2xl font-bold">{stats.candidates}</div>
             <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+5.2%</span> above average
+              <span className="text-green-600">{stats.activeCandidates}</span> active candidates
             </p>
           </CardContent>
         </Card>
