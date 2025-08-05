@@ -1,0 +1,66 @@
+import useAxios from './useAxios';
+
+const useApi = () => {
+  const axios = useAxios();
+
+  const fetchCandidates = async (page = 1) => {
+    try {
+      const res = await axios.get(`/api/candidates/?page=${page}`);
+      return res.data;
+    } catch (error) {
+      console.error('Failed to fetch candidates:', error);
+      throw new Error('Failed to fetch candidates');
+    }
+  };
+
+  const fetchActiveCandidates = async () => {
+    try {
+      const res = await axios.get(`/api/candidates/active/`);
+      return res.data;
+    } catch (error) {
+      console.error('Failed to fetch active candidates:', error);
+      throw new Error('Failed to fetch active candidates');
+    }
+  };
+
+  const fetchElections = async (page = 1) => {
+    try {
+      const res = await axios.get(`/api/elections/?page=${page}`);
+      return res.data;
+    } catch (error) {
+      console.error('Failed to fetch elections:', error);
+      throw new Error('Failed to fetch elections');
+    }
+  }; 
+  
+  const fetchVotes = async (page = 1) => {
+    try {
+      const res = await axios.get(`/api/votes/?page=${page}`);
+      return res.data;
+    } catch (error) {
+      console.error('Failed to fetch votes:', error);
+      throw new Error('Failed to fetch votes');
+    }
+  };
+
+  const fetchUsers = async (page = 1) => {
+    try {
+      const res = await axios.get(`/api/profiles/?page=${page}`);
+      return res.data;
+    } catch (error) {
+      console.error('Failed to fetch users:', error);
+      throw new Error('Failed to fetch users');
+    }
+  };
+
+
+  return {
+    fetchCandidates,
+    fetchActiveCandidates,
+    fetchElections,
+    fetchVotes,
+    fetchUsers,
+  };
+};
+
+export default useApi;
