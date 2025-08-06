@@ -1,3 +1,4 @@
+import requests
 from rest_framework import serializers
 from .models import Candidate, Election, Profile, Vote
 from djoser.serializers import (
@@ -6,7 +7,12 @@ from djoser.serializers import (
 )
 from django.utils import timezone
 from django.contrib.auth import get_user_model
+from ipware import get_client_ip
+from ipaddress import ip_address as parse_ip
+
 User = get_user_model()
+
+IP_GEOLOCATION_URL = "http://ip-api.com/json/{ip}"
 
 
 class UserCreateSerializer(BaseUserCreateSerializer):
@@ -169,7 +175,7 @@ class VoteSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Vote
-        fields = ["id", "voter", "election", "candidate", "timestamp"]
+        fields = ["id", "voter", "election", "candidate", "ipAddress", "location", "device", "timestamp"]
 
 
 class CreateVoteSerializer(serializers.ModelSerializer):
@@ -179,8 +185,36 @@ class CreateVoteSerializer(serializers.ModelSerializer):
 
     def save(self, **kwargs):
         user = self.context["user"]
+        request = self.context["request"]
         election = self.validated_data["election"]
         candidate = self.validated_data["candidate"]
+
+        # --- New logic to capture data ---
+        
+        # 1. Capture device information using django-user-agents
+        user_agent = request.user_agent
+        device_info = f"{user_agent.browser.family} on {user_agent.os.family} {user_agent.os.version_string}"
+
+        # 2. Capture IP address and get geolocation from IP-API
+        client_ip, is_routable = get_client_ip(request)
+        ip_address = "197.220.92.45"
+
+        location_info = ""
+        # Check if IP is a public, routable address before calling the external API
+        if ip_address and parse_ip(ip_address).is_private is False:
+            try:
+                response = requests.get(IP_GEOLOCATION_URL.format(ip=ip_address), timeout=5)
+                response.raise_for_status()  # Raises an HTTPError if the status is 4xx or 5xx
+                data = response.json()
+                if data.get("status") == "success":
+                    location_info = f"{data.get('city', 'Unknown')}, {data.get('country', 'Unknown')}"
+                else:
+                    location_info = "Geolocation failed"
+            except requests.RequestException:
+                location_info = "Geolocation API request failed"
+        else:
+            location_info = "Private IP address (Development)"
+
 
         # Ensure that candidate belongs to the election
         if not election.candidates.filter(id=candidate.id).exists():
@@ -200,5 +234,12 @@ class CreateVoteSerializer(serializers.ModelSerializer):
             )
 
         # Create the vote
-        vote = Vote.objects.create(voter=user, election=election, candidate=candidate)
+        vote = Vote.objects.create(
+            voter=user,
+            election=election,
+            candidate=candidate,
+            device=device_info,
+            ipAddress=ip_address,
+            location=location_info
+        )
         return vote
