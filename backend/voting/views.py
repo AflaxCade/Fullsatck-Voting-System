@@ -199,7 +199,7 @@ class VoteViewSet(viewsets.ModelViewSet):
 
     def create(self, request, *args, **kwargs):
         serializer = CreateVoteSerializer(
-            data=request.data, context={"user": self.request.user}
+            data=request.data, context={"user": self.request.user, "request": request}
         )
         serializer.is_valid(raise_exception=True)
         vote = serializer.save()
