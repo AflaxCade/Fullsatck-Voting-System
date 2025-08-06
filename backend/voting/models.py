@@ -84,6 +84,12 @@ class Vote(models.Model):
     election = models.ForeignKey(Election, on_delete=models.CASCADE)
     candidate = models.ForeignKey(Candidate, on_delete=models.CASCADE)
     timestamp = models.DateTimeField(auto_now_add=True)
+    ipAddress = models.GenericIPAddressField(
+        blank=True, null=True, verbose_name="IP Address"
+    )
+    location = models.CharField(max_length=255, blank=True)
+    device = models.CharField(max_length=255, blank=True)
+
 
     class Meta:
         unique_together = ("voter", "election")
