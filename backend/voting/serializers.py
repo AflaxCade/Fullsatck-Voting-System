@@ -197,7 +197,7 @@ class CreateVoteSerializer(serializers.ModelSerializer):
 
         # 2. Capture IP address and get geolocation from IP-API
         client_ip, is_routable = get_client_ip(request)
-        ip_address = "197.220.92.45"
+        ip_address = client_ip if client_ip else None
 
         location_info = ""
         # Check if IP is a public, routable address before calling the external API
