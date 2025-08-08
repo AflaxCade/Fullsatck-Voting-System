@@ -1,5 +1,7 @@
 import { createContext, useState, useEffect } from "react";
 import { useNavigate } from "react-router";
+import { jwtDecode } from "jwt-decode";
+import dayjs from 'dayjs';
 import { toast } from "sonner";
 import axios from "axios";
 
@@ -8,7 +10,7 @@ const AuthContext = createContext();
 export default AuthContext;
 
 export const AuthProvider = ({ children }) => {
-    
+
     const navigate = useNavigate();
 
     const [authTokens, setAuthTokens] = useState(() =>
@@ -69,20 +71,24 @@ export const AuthProvider = ({ children }) => {
     useEffect(() => {
         const fetchUser = async () => {
             if (authTokens && authTokens.access) {
-                try {
-                    const userResponse = await axios.get(
-                        "http://127.0.0.1:8000/auth/users/me/",
-                        {
-                            headers: {
-                                Authorization: `JWT ${authTokens.access}`,
-                            },
-                        }
-                    );
-                    setUser(userResponse.data);
-                } catch (error) {
-                    setUser(null);
-                    setAuthTokens(null);
-                    localStorage.removeItem("authTokens");
+                const userDecoded = jwtDecode(authTokens.access);
+                const isExpired = dayjs.unix(userDecoded.exp).diff(dayjs()) < 1;
+
+                // Only proceed if the token is not expired
+                if (!isExpired) {
+                    try {
+                        const userResponse = await axios.get(
+                            "http://127.0.0.1:8000/auth/users/me/",
+                            {
+                                headers: {
+                                    Authorization: `JWT ${authTokens.access}`,
+                                },
+                            }
+                        );
+                        setUser(userResponse.data);
+                    } catch (error) {
+                        console.error("Failed to fetch user in AuthContext:", error);
+                    }
                 }
             } else {
                 setUser(null);
