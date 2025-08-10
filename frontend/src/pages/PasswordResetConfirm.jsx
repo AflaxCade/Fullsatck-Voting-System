@@ -1,6 +1,6 @@
 import React from "react";
 import { useState, useEffect } from "react";
-import { useLocation, useNavigate, Link } from "react-router";
+import { useParams, useNavigate, Link } from "react-router";
 import {
   Eye,
   EyeOff,
@@ -21,11 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
-
-function useQuery() {
-  const { search } = useLocation();
-  return new URLSearchParams(search);
-}
+import axios from "axios";
 
 function PasswordResetConfirm() {
   const [password, setPassword] = useState("");
@@ -34,10 +30,8 @@ function PasswordResetConfirm() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [tokenValid, setTokenValid] = useState(null);
   const navigate = useNavigate();
-  const query = useQuery();
-  const token = query.get("token");
+  const { uid, token } = useParams();
 
   // Check password strength
   const getPasswordStrength = (password) => {
@@ -87,29 +81,11 @@ function PasswordResetConfirm() {
 
   // Validate token on component mount
   useEffect(() => {
-    const validateToken = async () => {
-      if (!token) {
-        setTokenValid(false);
-        return;
-      }
-
-      try {
-        // Simulate token validation
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
-        // For demo purposes, accept any token that's not "invalid"
-        if (token === "invalid") {
-          setTokenValid(false);
-        } else {
-          setTokenValid(true);
-        }
-      } catch (error) {
-        setTokenValid(false);
-      }
-    };
-
-    validateToken();
-  }, [token]);
+    if (!uid || !token) {
+      navigate("/password-reset");
+      return;
+    }
+  }, [uid, token]);
 
   const handleResetPassword = async (e) => {
     e.preventDefault();
@@ -129,8 +105,14 @@ function PasswordResetConfirm() {
     setIsLoading(true);
 
     try {
-      // Simulate password reset
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await axios.post(
+        "http://localhost:8000/auth/users/reset_password_confirm/",
+        {
+          uid,
+          token,
+          new_password: password,
+        }
+      );
 
       setIsSuccess(true);
       toast.success("Your password has been updated successfully.");
@@ -140,65 +122,13 @@ function PasswordResetConfirm() {
         navigate("/login");
       }, 3000);
     } catch (error) {
+      console.error("Password reset failed:", error);
+      setIsSuccess(false);
       toast.error("Failed to reset password. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
-
-  // Loading state while validating token
-  if (tokenValid === null) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4">
-        <Card className="w-full max-w-md">
-          <CardContent className="flex items-center justify-center p-8">
-            <div className="text-center space-y-4">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-              <p className="text-muted-foreground">Validating reset link...</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  // Invalid token state
-  if (tokenValid === false) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="space-y-1 text-center">
-            <div className="flex items-center justify-center mb-4">
-              <div className="bg-red-600 text-white p-3 rounded-full">
-                <XCircle className="h-8 w-8" />
-              </div>
-            </div>
-            <CardTitle className="text-2xl font-bold">
-              Invalid Reset Link
-            </CardTitle>
-            <CardDescription>
-              This password reset link is invalid or has expired. Please request
-              a new one.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Button asChild className="w-full">
-              <Link to="/password-reset">Request New Reset Link</Link>
-            </Button>
-            <div className="text-center">
-              <Link
-                to="/login"
-                className="inline-flex items-center text-sm text-blue-600 hover:text-blue-500 hover:underline"
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Login
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
 
   // Success state
   if (isSuccess) {
@@ -285,23 +215,22 @@ function PasswordResetConfirm() {
                       Password strength
                     </span>
                     <span
-                      className={`font-medium ${
-                        passwordStrength.score >= 4
-                          ? "text-green-600"
-                          : passwordStrength.score >= 3
+                      className={`font-medium ${passwordStrength.score >= 4
+                        ? "text-green-600"
+                        : passwordStrength.score >= 3
                           ? "text-yellow-600"
                           : passwordStrength.score >= 2
-                          ? "text-orange-600"
-                          : "text-red-600"
-                      }`}
+                            ? "text-orange-600"
+                            : "text-red-600"
+                        }`}
                     >
                       {passwordStrength.score >= 4
                         ? "Strong"
                         : passwordStrength.score >= 3
-                        ? "Good"
-                        : passwordStrength.score >= 2
-                        ? "Fair"
-                        : "Weak"}
+                          ? "Good"
+                          : passwordStrength.score >= 2
+                            ? "Fair"
+                            : "Weak"}
                     </span>
                   </div>
                   <Progress
@@ -353,9 +282,8 @@ function PasswordResetConfirm() {
               {/* Password Match Indicator */}
               {confirmPassword && (
                 <div
-                  className={`flex items-center text-xs ${
-                    passwordsMatch ? "text-green-600" : "text-red-600"
-                  }`}
+                  className={`flex items-center text-xs ${passwordsMatch ? "text-green-600" : "text-red-600"
+                    }`}
                 >
                   {passwordsMatch ? (
                     <CheckCircle className="h-3 w-3 mr-1" />
@@ -376,7 +304,33 @@ function PasswordResetConfirm() {
                 isLoading || !passwordsMatch || passwordStrength.score < 3
               }
             >
-              {isLoading ? "Updating Password..." : "Update Password"}
+              {isLoading ? (
+                <span>
+                  <svg
+                    className="animate-spin h-5 w-5 mr-2 inline-block text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                    ></path>
+                  </svg>
+                  Updating Password...
+                </span>
+              ) : (
+                "Update Password"
+              )}
             </Button>
           </form>
 
