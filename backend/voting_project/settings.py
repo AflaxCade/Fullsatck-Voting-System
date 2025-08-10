@@ -10,6 +10,8 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
+import environ
 from pathlib import Path
 from django.conf import settings
 from datetime import timedelta
@@ -17,17 +19,25 @@ from datetime import timedelta
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Setup environment
+env = environ.Env(
+    DEBUG=(bool, False)
+)
+
+# Read local .env (only in development)
+environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'l8_e2h3bh0p_tb(wryl#ypqne0txmwy1iw+(t%58@ya43vherp'
+SECRET_KEY = env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env('DEBUG')
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
 
 
 # Application definition
@@ -142,6 +152,14 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Email server configuration
+EMAIL_BACKEND = env('EMAIL_BACKEND')
+EMAIL_HOST = env('EMAIL_HOST')
+EMAIL_HOST_USER = env('EMAIL_HOST_USER')
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
+EMAIL_PORT = env('EMAIL_PORT')
+EMAIL_USE_TLS = env('EMAIL_USE_TLS')
+
 # Custom user model
 AUTH_USER_MODEL = 'voting.User'
 
@@ -169,12 +187,24 @@ SIMPLE_JWT = {
 }
 
 DJOSER = {
+    'PASSWORD_CHANGED_EMAIL_CONFIRMATION':True,
+    'PASSWORD_RESET_CONFIRM_URL': 'password-reset-confirm/{uid}/{token}/',
+    'TOKEN_MODEL': None,
+    'EMAIL':{
+        "password_reset": "voting.email.CustomPasswordResetEmail",
+        "password_changed_confirmation": "voting.email.CustomPasswordChangedConfirmationEmail"
+    },
     'SERIALIZERS': {
         'user_create': 'voting.serializers.UserCreateSerializer',
         'current_user': 'voting.serializers.UserSerializer',
         'user': 'voting.serializers.UserSerializer',
-    }
+    },
 }
+
+PASSWORD_RESET_TIMEOUT = 300 #
 
 # CORS settings
 CORS_ALLOW_ALL_ORIGINS = True
+
+SITE_NAME = env('SITE_NAME', default='Voting App')
+DOMAIN = env('DOMAIN', default='localhost:5173')
