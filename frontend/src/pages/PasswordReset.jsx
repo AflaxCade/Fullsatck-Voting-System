@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from 'sonner';
+import axios from 'axios';
 
 function PasswordReset() {
   const [email, setEmail] = useState("");
@@ -25,14 +26,17 @@ function PasswordReset() {
     setIsLoading(true);
 
     try {
-      // Simulate sending reset email
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await axios.post('http://127.0.0.1:8000/auth/users/reset_password/', {
+        email: email,
+      });
 
       setIsEmailSent(true);
-    toast.success("Password reset email sent! Please check your inbox for instructions to reset your password.");
+      toast.success("Password reset email sent! Please check your inbox for instructions to reset your password.");
 
     } catch (error) {
       toast.error("Error, Failed to send reset email. Please try again.");
+      console.error('Password reset failed:', error.response ? error.response.data : error.message);
+      setIsEmailSent(false);
     } finally {
       setIsLoading(false);
     }
@@ -58,7 +62,7 @@ function PasswordReset() {
           <CardContent className="space-y-4">
             <div className="text-center text-sm text-muted-foreground space-y-2">
               <p>Didn't receive the email? Check your spam folder.</p>
-              <p>The link will expire in 24 hours.</p>
+              <p>The link will expire in 5 minutes.</p>
             </div>
             <Button
               variant="outline"
@@ -118,8 +122,17 @@ function PasswordReset() {
               </div>
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? "Sending..." : "Send Reset Link"}
-            </Button>
+              {isLoading ? (
+                <span>
+                  <svg className="animate-spin h-5 w-5 mr-2 inline-block text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                  </svg>
+                  Sending...
+                </span>
+              ) : (
+                'Send Reset Link'
+              )}</Button>
           </form>
 
           <div className="text-center">
