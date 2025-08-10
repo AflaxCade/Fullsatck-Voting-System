@@ -9,6 +9,7 @@ import Votes from "./pages/Votes";
 import Users from "./pages/Users";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
+import NotFound from "./pages/NotFound";
 import { AuthProvider } from "./context/AuthContext";
 import PrivateRoute from "./utils/PrivateRoute";
 
@@ -26,7 +27,8 @@ function App() {
         {/* Authentication routes */}
         <Route path="login" element={<Login />} />
         <Route path="password-reset" element={<PasswordReset />} />
-        <Route path="password-reset-confirm" element={<PasswordResetConfirm />} />
+        <Route path="password-reset-confirm/:uid/:token" element={<PasswordResetConfirm />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </AuthProvider>
   );
