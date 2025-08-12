@@ -9,10 +9,31 @@ from django.utils import timezone
 from django.contrib.auth import get_user_model
 from ipware import get_client_ip
 from ipaddress import ip_address as parse_ip
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 User = get_user_model()
 
 IP_GEOLOCATION_URL = "http://ip-api.com/json/{ip}"
+
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+
+        # Add custom claims
+        token['username'] = user.username
+        token['email'] = user.email
+        token['first_name'] = user.first_name
+        token['last_name'] = user.last_name
+        
+        # Add profile picture if it exists
+        if hasattr(user, 'profile') and user.profile.profile_picture:
+            token['profile_picture'] = user.profile.profile_picture.url
+        else:
+            token['profile_picture'] = None
+        token['role'] = user.profile.role
+
+        return token
 
 
 class UserCreateSerializer(BaseUserCreateSerializer):
