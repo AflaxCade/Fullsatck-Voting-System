@@ -5,7 +5,7 @@ import { useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import AuthContext from '../context/AuthContext';
 
-const baseURL = 'http://localhost:8000';
+const baseURL = 'http://127.0.0.1:8000';
 let isRefreshing = false;
 let refreshPromise = null;
 
@@ -51,13 +51,7 @@ const useAxios = () => {
 
                         localStorage.setItem('authTokens', JSON.stringify(response.data));
                         setAuthTokens(response.data);
-                        
-                        const userResponse = await axios.get(`${baseURL}/auth/users/me/`, {
-                            headers: {
-                                Authorization: `JWT ${response.data.access}`,
-                            },
-                        });
-                        setUser(userResponse.data);
+                        setUser(jwtDecode(response.data.access));
 
                         req.headers.Authorization = `JWT ${response.data.access}`;
                         resolve();
