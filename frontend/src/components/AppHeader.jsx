@@ -24,6 +24,8 @@ function AppHeader({
   const { theme, setTheme } = useTheme();
   const { user, logoutUser } = useContext(AuthContext);
 
+  const imgurl = "http://localhost:8000" + (user.profile_picture);
+
   const toggleTheme = () => {
     setTheme(theme === "dark" ? "light" : "dark");
   };
@@ -69,7 +71,7 @@ function AppHeader({
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-8 w-8 rounded-full">
               <Avatar className="h-8 w-8">
-                <AvatarImage src="/placeholder.svg?height=32&width=32" alt="Profile" />
+                <AvatarImage src={imgurl} alt="Profile" />
                 <AvatarFallback>AD</AvatarFallback>
               </Avatar>
             </Button>
