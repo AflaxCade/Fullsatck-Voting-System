@@ -18,10 +18,14 @@ from .serializers import (
 from .pagination import DefaultPagination
 from .models import Candidate, Profile, Vote, Election
 from django.db.models import Count, Prefetch
-from django.core.exceptions import PermissionDenied
+from rest_framework_simplejwt.views import TokenObtainPairView
+from .serializers import CustomTokenObtainPairSerializer
 
 # Create your views here.
 
+
+class CustomTokenObtainPairView(TokenObtainPairView):
+    serializer_class = CustomTokenObtainPairSerializer
 
 class ProfileViewSet(viewsets.ModelViewSet):
     queryset = Profile.objects.select_related("user")
