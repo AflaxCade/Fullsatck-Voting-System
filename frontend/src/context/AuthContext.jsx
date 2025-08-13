@@ -1,8 +1,6 @@
 import { createContext, useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { jwtDecode } from "jwt-decode";
-import dayjs from 'dayjs';
-import { toast } from "sonner";
 import axios from "axios";
 
 const AuthContext = createContext();
