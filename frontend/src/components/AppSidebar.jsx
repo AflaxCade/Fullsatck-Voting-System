@@ -15,7 +15,7 @@ import {
 } from "./ui/sidebar";
 
 const navItems = [
-  { title: "Dashboard", icon: Home, url: "/" },
+  { title: "Dashboard", icon: Home, url: "/dashboard" },
   { title: "Candidates", icon: Users, url: "/candidates" },
   { title: "Elections", icon: CalendarIcon, url: "/elections" },
   { title: "Votes", icon: Vote, url: "/votes" },
