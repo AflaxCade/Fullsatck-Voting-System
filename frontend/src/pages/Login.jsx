@@ -20,6 +20,7 @@ import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { useEffect } from "react";
+import { jwtDecode } from "jwt-decode";
 
 function Login() {
   const [userName, setUserName] = useState("");
@@ -31,16 +32,6 @@ function Login() {
 
   const { loginUser, logoutUser } = useContext(AuthContext);
 
-  useEffect(() => {
-    // If user is already logged in, log them out
-    if (localStorage.getItem("authTokens")) {
-      logoutUser();
-      toast.info("You have been logged out. Please log in again.");
-    }
-    // eslint-disable-next-line
-  }, []);
-
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
@@ -50,13 +41,20 @@ function Login() {
       const success = await loginUser(userName, password);
 
       if (success) {
-        toast.success(
-          "Login Successful! Welcome back!"
-        );
-        await navigate("/");
+        const decoded = jwtDecode(localStorage.getItem("authTokens") ? JSON.parse(localStorage.getItem("authTokens")).access : "");
+        if (decoded.role === 'admin') {
+          await navigate("/dashboard");
+          toast.success("Login successful! Welcome to the dashboard.");
+        }
+        else if (decoded.role === 'voter') {
+          await navigate("/home");
+          toast.success("Login successful! Welcome to your home.");
+        } else {
+          await navigate("/");
+        }
       } else {
         toast.error(
-          "Login Failed! Invalid email or password. Please try again."
+          "Login Failed! Invalid user or password. Please try again."
         );
       }
     } catch (error) {
