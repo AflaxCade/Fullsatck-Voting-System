@@ -32,7 +32,7 @@ function App() {
         <Route path="votes" element={<PrivateRoute allowedRoles={['admin']}><Votes /></PrivateRoute>} />
         <Route path="users" element={<PrivateRoute allowedRoles={['admin']}><Users /></PrivateRoute>} />
         {/* Voter-only routes */}
-        <Route path="home" element={<PrivateRoute allowedRoles={['voter']}><VoterElections /></PrivateRoute>} />
+        <Route path="home" element={<PrivateRoute allowedRoles={['voter', 'admin']}><VoterElections /></PrivateRoute>} />
         {/* Shared (any authenticated role) */}
         <Route path="profile" element={<PrivateRoute allowedRoles={['admin', 'voter']}><Profile /></PrivateRoute>} />
         <Route path="settings" element={<PrivateRoute allowedRoles={['admin', 'voter']}><Settings /></PrivateRoute>} />
