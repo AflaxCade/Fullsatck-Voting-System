@@ -2,6 +2,7 @@ import { createContext, useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { jwtDecode } from "jwt-decode";
 import axios from "axios";
+import { toast } from "sonner";
 
 const AuthContext = createContext();
 
@@ -54,6 +55,7 @@ export const AuthProvider = ({ children }) => {
         setUser(null);
         localStorage.removeItem('authTokens');
         await navigate('/login');
+        toast.info("You have been logged out. Please log in again.");
     };
 
     useEffect(() => {
