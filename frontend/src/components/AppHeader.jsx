@@ -20,11 +20,12 @@ function AppHeader({
   searchPlaceholder = "Search...",
   searchValue = "",
   onSearchChange,
+  showSidebarTrigger = true,
 }) {
   const { theme, setTheme } = useTheme();
   const { user, logoutUser } = useContext(AuthContext);
 
-  const imgurl = "http://localhost:8000" + (user.profile_picture);
+  const imgurl = "http://localhost:8000" + (user?.profile_picture);
 
   const toggleTheme = () => {
     setTheme(theme === "dark" ? "light" : "dark");
@@ -32,7 +33,7 @@ function AppHeader({
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-2 border-b bg-background px-4 min-w-0">
-      <SidebarTrigger className="-ml-1 flex-shrink-0" />
+      {showSidebarTrigger && <SidebarTrigger className="-ml-1 flex-shrink-0" />}
 
       <div className="flex flex-1 items-center gap-2 min-w-0">
         <div className="relative flex-1 max-w-md min-w-0">
@@ -71,7 +72,7 @@ function AppHeader({
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-8 w-8 rounded-full">
               <Avatar className="h-8 w-8">
-                <AvatarImage src={imgurl} alt="Profile" />
+                <AvatarImage src={imgurl}  alt="Profile" />
                 <AvatarFallback>AD</AvatarFallback>
               </Avatar>
             </Button>
