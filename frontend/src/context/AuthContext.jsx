@@ -12,6 +12,8 @@ export const AuthProvider = ({ children }) => {
 
     const navigate = useNavigate();
 
+    const apiUrl = import.meta.env.VITE_API_BASE_URL;
+
     const [authTokens, setAuthTokens] = useState(() =>
         localStorage.getItem("authTokens")
             ? JSON.parse(localStorage.getItem("authTokens"))
@@ -24,7 +26,7 @@ export const AuthProvider = ({ children }) => {
     const loginUser = async (username, password) => {
         try {
             const response = await axios.post(
-                "http://127.0.0.1:8000/auth/jwt/create/",
+                `${apiUrl}/auth/jwt/create/`,
                 {
                     username: username,
                     password: password,

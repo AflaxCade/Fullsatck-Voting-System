@@ -5,7 +5,7 @@ import { useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import AuthContext from '../context/AuthContext';
 
-const baseURL = 'http://127.0.0.1:8000';
+const apiUrl = import.meta.env.VITE_API_BASE_URL;
 let isRefreshing = false;
 let refreshPromise = null;
 
@@ -14,7 +14,7 @@ const useAxios = () => {
     const navigate = useNavigate();
 
     const axiosInstance = axios.create({
-        baseURL,
+        apiUrl,
         headers: {
             Authorization: `JWT ${authTokens?.access}`,
         },
@@ -45,7 +45,7 @@ const useAxios = () => {
                 isRefreshing = true;
                 refreshPromise = new Promise(async (resolve, reject) => {
                     try {
-                        const response = await axios.post(`${baseURL}/auth/jwt/refresh/`, {
+                        const response = await axios.post(`${apiUrl}/auth/jwt/refresh/`, {
                             refresh: authTokens.refresh,
                         });
 
