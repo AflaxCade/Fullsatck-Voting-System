@@ -53,11 +53,29 @@ export const AuthProvider = ({ children }) => {
     };
 
     const logoutUser = async () => {
-        setAuthTokens(null);
-        setUser(null);
-        localStorage.removeItem('authTokens');
-        await navigate('/login');
-        toast.info("You have been logged out. Please log in again.");
+        try {
+            const tokens = authTokens || JSON.parse(localStorage.getItem('authTokens'));
+            if (tokens?.refresh) {
+                await axios.post(
+                    `${apiUrl}/auth/jwt/logout/`,
+                    { refresh: tokens.refresh },
+                    {
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `JWT ${tokens.access}`,
+                        },
+                    }
+                );
+            }
+        } catch (err) {
+            console.error("Logout failed:", err);
+        } finally {
+            setAuthTokens(null);
+            setUser(null);
+            localStorage.removeItem('authTokens');
+            navigate('/login');
+            toast.info("You have been logged out. Please log in again.");
+        }
     };
 
     useEffect(() => {
