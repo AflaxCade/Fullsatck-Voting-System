@@ -1,6 +1,6 @@
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
-from rest_framework import viewsets
+from rest_framework import viewsets, views
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.decorators import action
@@ -18,6 +18,7 @@ from .serializers import (
 from .pagination import DefaultPagination
 from .models import Candidate, Profile, Vote, Election
 from django.db.models import Count, Prefetch
+from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from .serializers import CustomTokenObtainPairSerializer
 
@@ -209,3 +210,24 @@ class VoteViewSet(viewsets.ModelViewSet):
         vote = serializer.save()
         serializer = VoteSerializer(vote)
         return Response(serializer.data)
+
+
+class LogoutView(views.APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        try:
+            refresh_token = request.data.get("refresh")
+            if refresh_token is None:
+                return Response({"detail": "Refresh token is required."},
+                                status=status.HTTP_400_BAD_REQUEST)
+
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+
+            return Response({"detail": "Successfully logged out."},
+                            status=status.HTTP_205_RESET_CONTENT)
+        except Exception:
+            return Response({"detail": "Invalid token."},
+                            status=status.HTTP_400_BAD_REQUEST)
