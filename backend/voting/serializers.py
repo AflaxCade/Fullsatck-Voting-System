@@ -38,13 +38,13 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 class UserCreateSerializer(BaseUserCreateSerializer):
     class Meta(BaseUserCreateSerializer.Meta):
-        fields = ["id", "username", "password", "email", "first_name", "last_name"]
+        fields = ["id", "username", "password", "email", "first_name", "last_name", "address", "phone"]
         read_only_fields = ["id"]
 
 
 class UserSerializer(BaseUserSerializer):
     class Meta(BaseUserSerializer.Meta):
-        fields = ["id", "username", "email", "first_name", "last_name"]
+        fields = ["id", "username", "email", "first_name", "last_name", "address", "phone"]
 
 
 class ProfileSerializer(serializers.ModelSerializer):
@@ -53,6 +53,8 @@ class ProfileSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(source="user.first_name", required=False, allow_blank=True)
     last_name = serializers.CharField(source="user.last_name", required=False, allow_blank=True)
     email = serializers.EmailField(source="user.email", required=False)
+    address = serializers.CharField(source="user.address", required=False, allow_blank=True)
+    phone = serializers.CharField(source="user.phone", required=False, allow_blank=True)
 
     class Meta:
         model = Profile
@@ -64,6 +66,8 @@ class ProfileSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "email",
+            "address",
+            "phone",
             "profile_picture",
         ]
         read_only_fields = ["role"]
@@ -79,7 +83,7 @@ class ProfileSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({"username": "This username is already taken."})
 
         # Update fields safely
-        for field in ['username', 'first_name', 'last_name', 'email']:
+        for field in ['username', 'first_name', 'last_name', 'email', 'address', 'phone']:
             if field in user_data:
                 setattr(user, field, user_data[field])
 
