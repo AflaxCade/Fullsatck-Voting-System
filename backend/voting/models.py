@@ -8,6 +8,8 @@ from .validators import validate_file_size
 
 class User(AbstractUser):
     email = models.EmailField(unique=True)
+    address = models.CharField(max_length=255, blank=True, null=True)
+    phone = models.CharField(max_length=20, blank=True, null=True)
 
 
 class Profile(models.Model):
@@ -89,7 +91,6 @@ class Vote(models.Model):
     )
     location = models.CharField(max_length=255, blank=True)
     device = models.CharField(max_length=255, blank=True)
-
 
     class Meta:
         unique_together = ("voter", "election")
