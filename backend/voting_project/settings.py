@@ -199,6 +199,10 @@ DJOSER = {
         'current_user': 'voting.serializers.UserSerializer',
         'user': 'voting.serializers.UserSerializer',
     },
+     "PERMISSIONS": {
+         "user_create": ["rest_framework.permissions.IsAdminUser"],
+     }
+
 }
 
 PASSWORD_RESET_TIMEOUT = 300 #
