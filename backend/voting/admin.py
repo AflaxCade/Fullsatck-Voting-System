@@ -21,15 +21,20 @@ class UserAdmin(BaseUserAdmin):
                     "email",
                     "first_name",
                     "last_name",
+                    "address",
+                    "phone",
                 ),
             },
         ),
+    )
+    fieldsets = BaseUserAdmin.fieldsets + (
+        ("Additional Info", {"fields": ("address", "phone")}),
     )
     list_per_page = 20
 
 
 @admin.register(Profile)
-class ProfileI(admin.ModelAdmin):
+class ProfileAdmin(admin.ModelAdmin):
     list_display = [
         "user_id",
         "user",
