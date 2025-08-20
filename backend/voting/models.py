@@ -11,6 +11,9 @@ class User(AbstractUser):
     address = models.CharField(max_length=255, blank=True, null=True)
     phone = models.CharField(max_length=20, blank=True, null=True)
 
+    class Meta:
+        ordering = ["username"] 
+
 
 class Profile(models.Model):
 
@@ -29,6 +32,9 @@ class Profile(models.Model):
 
     def __str__(self):
         return self.user.username
+    
+    class Meta:
+        ordering = ["user__first_name", "user__last_name"]
 
     @admin.display(ordering="user__first_name")
     def first_name(self):
@@ -58,6 +64,9 @@ class Candidate(models.Model):
 
     def __str__(self):
         return f"{self.name} - {self.get_role_display()}"
+    
+    class Meta:
+        ordering = ["-created_at", "role"]
 
 
 class Election(models.Model):
@@ -76,6 +85,7 @@ class Election(models.Model):
 
     class Meta:
         unique_together = ("election_type", "start_date", "end_date")
+        ordering = ["-start_date", "-created_at"]
 
     def __str__(self):
         return f"{self.get_election_type_display()} Election"
@@ -94,6 +104,7 @@ class Vote(models.Model):
 
     class Meta:
         unique_together = ("voter", "election")
+        ordering = ["-timestamp"]
 
     def __str__(self):
         return f"{self.voter.username} voted for {self.candidate.name}"
