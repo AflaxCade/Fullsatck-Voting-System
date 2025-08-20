@@ -14,7 +14,7 @@ const useAxios = () => {
     const navigate = useNavigate();
 
     const axiosInstance = axios.create({
-        apiUrl,
+        baseURL: apiUrl,
         headers: {
             Authorization: `JWT ${authTokens?.access}`,
         },
