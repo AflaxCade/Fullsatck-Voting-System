@@ -78,7 +78,7 @@ class CandidateViewSet(viewsets.ModelViewSet):
         return [IsAuthenticated()]
 
     def get_queryset(self):
-        base_queryset = Candidate.objects.annotate(vote_count=Count("vote"))
+        base_queryset = Candidate.objects.annotate(vote_count=Count("vote")).order_by("-created_at", "role")
         if self.request.user.is_staff:
             return base_queryset
         return base_queryset.filter(is_active=True)
@@ -90,7 +90,7 @@ class CandidateViewSet(viewsets.ModelViewSet):
     
     @action(detail=False, methods=["get"], permission_classes=[IsAuthenticated])
     def active(self, request):
-        queryset = Candidate.objects.filter(is_active=True).annotate(vote_count=Count("vote"))
+        queryset = Candidate.objects.filter(is_active=True).annotate(vote_count=Count("vote")).order_by("-created_at", "role")
         page = self.paginate_queryset(queryset)
         if page is not None:
             serializer = self.get_serializer(page, many=True)
