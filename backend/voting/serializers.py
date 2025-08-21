@@ -55,6 +55,7 @@ class ProfileSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(source="user.email", required=False)
     address = serializers.CharField(source="user.address", required=False, allow_blank=True)
     phone = serializers.CharField(source="user.phone", required=False, allow_blank=True)
+    date_joined = serializers.DateTimeField(source="user.date_joined", read_only=True)
 
     class Meta:
         model = Profile
@@ -69,6 +70,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "address",
             "phone",
             "profile_picture",
+            "date_joined",
         ]
         read_only_fields = ["role"]
 
