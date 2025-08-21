@@ -24,8 +24,9 @@ function AppHeader({
 }) {
   const { theme, setTheme } = useTheme();
   const { user, logoutUser } = useContext(AuthContext);
+  const apiUrl = import.meta.env.VITE_API_BASE_URL;
 
-  const imgurl = "http://localhost:8000" + (user?.profile_picture);
+  const imgurl = apiUrl + (user?.profile_picture);
 
   const toggleTheme = () => {
     setTheme(theme === "dark" ? "light" : "dark");
