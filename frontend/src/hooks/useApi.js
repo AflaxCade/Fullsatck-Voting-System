@@ -53,6 +53,15 @@ const useApi = () => {
     }
   };
 
+  const fetchUserProfile = async () => {
+    try {
+      const res = await axios.get(`/api/profiles/me/`);
+      return res.data;
+    } catch (error) {
+      console.error('Failed to fetch user profile:', error);
+      throw new Error('Failed to fetch user profile');
+    }
+  };
 
   return {
     fetchCandidates,
@@ -60,6 +69,7 @@ const useApi = () => {
     fetchElections,
     fetchVotes,
     fetchUsers,
+    fetchUserProfile
   };
 };
 
