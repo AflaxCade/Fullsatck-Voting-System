@@ -10,7 +10,6 @@ import Elections from "./pages/Elections";
 import Votes from "./pages/Votes";
 import Users from "./pages/Users";
 import Profile from "./pages/Profile";
-import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 import { AuthProvider } from "./context/AuthContext";
 import PrivateRoute from "./utils/PrivateRoute";
@@ -35,7 +34,6 @@ function App() {
         <Route path="home" element={<PrivateRoute allowedRoles={['voter', 'admin']}><VoterElections /></PrivateRoute>} />
         {/* Shared (any authenticated role) */}
         <Route path="profile" element={<PrivateRoute allowedRoles={['admin', 'voter']}><Profile /></PrivateRoute>} />
-        <Route path="settings" element={<PrivateRoute allowedRoles={['admin', 'voter']}><Settings /></PrivateRoute>} />
         {/* Catch-all for 404 */}
         <Route path="*" element={<NotFound />} />
       </Routes>
