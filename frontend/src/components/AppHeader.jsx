@@ -95,9 +95,6 @@ function AppHeader({
             <DropdownMenuItem asChild>
               <Link to="/profile">Profile</Link>
             </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link to="/settings">Settings</Link>
-            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={logoutUser}>Log out</DropdownMenuItem>
           </DropdownMenuContent>
