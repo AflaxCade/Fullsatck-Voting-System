@@ -15,9 +15,6 @@ const useAxios = () => {
 
     const axiosInstance = axios.create({
         baseURL: apiUrl,
-        headers: {
-            Authorization: `JWT ${authTokens?.access}`,
-        },
     });
 
     useEffect(() => {
