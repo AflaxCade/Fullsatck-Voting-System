@@ -54,7 +54,7 @@ export const AuthProvider = ({ children }) => {
 
     const logoutUser = async () => {
         try {
-            const tokens = authTokens || JSON.parse(localStorage.getItem('authTokens'));
+            const tokens = JSON.parse(localStorage.getItem('authTokens')) || authTokens;
             if (tokens?.refresh) {
                 await axios.post(
                     `${apiUrl}/auth/jwt/logout/`,
