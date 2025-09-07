@@ -1,6 +1,7 @@
 import { createContext, useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { jwtDecode } from "jwt-decode";
+import { getValidAccessToken } from "../utils/tokenHelper";
 import axios from "axios";
 import { toast } from "sonner";
 
@@ -54,7 +55,8 @@ export const AuthProvider = ({ children }) => {
 
     const logoutUser = async () => {
         try {
-            const tokens = JSON.parse(localStorage.getItem('authTokens')) || authTokens;
+            const tokens = await getValidAccessToken();
+            if (!tokens?.access) return;
             if (tokens?.refresh) {
                 await axios.post(
                     `${apiUrl}/auth/jwt/logout/`,
@@ -68,7 +70,7 @@ export const AuthProvider = ({ children }) => {
                 );
             }
         } catch (err) {
-            console.error("Logout failed:", err);
+            console.error("Logout failed:", err.response?.data || err.message);
         } finally {
             setAuthTokens(null);
             setUser(null);
