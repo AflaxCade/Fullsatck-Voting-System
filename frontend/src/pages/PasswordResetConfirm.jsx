@@ -22,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import axios from "axios";
+import useMeta from "../hooks/useMeta";
 
 function PasswordResetConfirm() {
   const [password, setPassword] = useState("");
@@ -32,6 +33,11 @@ function PasswordResetConfirm() {
   const [isSuccess, setIsSuccess] = useState(false);
   const navigate = useNavigate();
   const { uid, token } = useParams();
+
+  useMeta({
+    title: "VoteApp | Confirm Password Reset",
+    description: "Set a new password to regain access to your account.",
+  });
 
   // Check password strength
   const getPasswordStrength = (password) => {

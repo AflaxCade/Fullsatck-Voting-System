@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"
 import AppHeader from "@/components/AppHeader"
 import useApi from "../hooks/useApi";
+import useMeta from "../hooks/useMeta";
 
 // Color schemes for different election types
 const getElectionColors = (type) => {
@@ -158,6 +159,11 @@ export default function VoterElections() {
   const [isLoading, setIsLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
   const [elections, setElections] = useState([])
+
+  useMeta({
+    title: "VoteApp | Elections",
+    description: "Participate in secure and private elections. View upcoming, active, and past elections.",
+  });
 
   useEffect(() => {
     const getElections = async () => {

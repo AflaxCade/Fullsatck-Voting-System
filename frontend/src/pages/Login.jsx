@@ -19,7 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { useEffect } from "react";
+import useMeta from "../hooks/useMeta";
 import { jwtDecode } from "jwt-decode";
 
 function Login() {
@@ -29,8 +29,12 @@ function Login() {
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-
   const { loginUser, logoutUser } = useContext(AuthContext);
+  
+  useMeta({
+    title: "VoteApp | Login",
+    description: "Login to your account to manage elections, candidates, and votes.",
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();

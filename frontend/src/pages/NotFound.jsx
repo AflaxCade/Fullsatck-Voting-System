@@ -1,9 +1,14 @@
 import {Link, useNavigate} from "react-router"
 import { Button } from "@/components/ui/button"
 import { Home, ArrowLeft } from "lucide-react"
+import useMeta from "../hooks/useMeta";
 
 export default function NotFound() {
   const navigate = useNavigate()
+  useMeta({
+    title: "VoteApp | Not Found",
+    description: "The page you’re looking for doesn’t exist.",
+  });
   return (
     <main className="min-h-screen w-full bg-background text-foreground flex items-center justify-center p-6">
       <div className="max-w-xl w-full text-center space-y-6">

@@ -4,10 +4,15 @@ import { Card, CardHeader, CardTitle, CardContent } from "../components/ui/card"
 import { useTheme } from "../components/ThemeProvider";
 import { Users, Vote, Calendar, ShieldCheck, TrendingUp, Sun, Moon } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
+import useMeta from "../hooks/useMeta";
 
 
 export default function LandingPage() {
     const { theme, setTheme } = useTheme();
+    useMeta({
+    title: "VoteApp | Landing Page",
+    description: "A secure, modern, and easy-to-use platform for managing elections, candidates, and votes.",
+  });
     return (
         <div className="min-h-screen flex flex-col bg-background">
             {/* Header */}

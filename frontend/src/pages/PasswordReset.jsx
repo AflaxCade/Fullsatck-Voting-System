@@ -15,11 +15,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from 'sonner';
 import axios from 'axios';
+import useMeta from "../hooks/useMeta";
 
 function PasswordReset() {
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isEmailSent, setIsEmailSent] = useState(false);
+
+  useMeta({
+    title: "VoteApp | Password Reset",
+    description: "Reset your password to regain access to your account.",
+  });
 
   const handleResetPassword = async (e) => {
     e.preventDefault();

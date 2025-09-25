@@ -20,6 +20,7 @@ import AppHeader from "@/components/AppHeader";
 import useApi from "../hooks/useApi";
 import { getValidAccessToken } from "../utils/tokenHelper";
 import axios from "axios";
+import useMeta from "../hooks/useMeta";
 
 
 export default function Profile() {
@@ -39,6 +40,11 @@ export default function Profile() {
   const { fetchUserProfile, fetchVotes } = useApi();
   const [profile, setProfile] = useState({});
   const [votes, setVotes] = useState([]);
+
+  useMeta({
+    title: "VoteApp | Profile",
+    description: "View and edit your profile information.",
+  });
 
   const handleInputChange = (field, value) => {
     setProfile((prev) => ({ ...prev, [field]: value }));
