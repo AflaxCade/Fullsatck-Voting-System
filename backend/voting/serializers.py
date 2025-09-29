@@ -139,7 +139,7 @@ class SimpleCandidateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Candidate
-        fields = ["id", "name", "role", "votes"]
+        fields = ["id", "name", "role", "campaign_slogan", "photo", "votes"]
 
 
 class ElectionSerializer(serializers.ModelSerializer):
