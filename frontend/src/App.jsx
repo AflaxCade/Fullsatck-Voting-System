@@ -12,12 +12,15 @@ import Users from "./pages/Users";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 import { AuthProvider } from "./context/AuthContext";
+import ScrollToTop from "./utils/ScrollToTop";
 import PrivateRoute from "./utils/PrivateRoute";
 import PublicRoute from "./utils/PublicRoute";
+import VoterElectionDetails from "./pages/VoterElectionDetails";
 
 function App() {
   return (
     <AuthProvider>
+       <ScrollToTop />
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<PublicRoute><LandingPage /></PublicRoute>} />
@@ -32,6 +35,7 @@ function App() {
         <Route path="users" element={<PrivateRoute allowedRoles={['admin']}><Users /></PrivateRoute>} />
         {/* Voter-only routes */}
         <Route path="home" element={<PrivateRoute allowedRoles={['voter', 'admin']}><VoterElections /></PrivateRoute>} />
+          <Route path="elections/:id" element={<PrivateRoute allowedRoles={['voter', 'admin']}><VoterElectionDetails /></PrivateRoute>} />
         {/* Shared (any authenticated role) */}
         <Route path="profile" element={<PrivateRoute allowedRoles={['admin', 'voter']}><Profile /></PrivateRoute>} />
         {/* Catch-all for 404 */}
