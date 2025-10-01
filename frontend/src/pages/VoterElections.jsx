@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react"
-import { format } from "date-fns";
-import { parseISO, isBefore, isAfter } from "date-fns"
+import { format, parseISO, isBefore, isAfter } from "date-fns"
 import { Calendar, MapPin, Users, Clock, AlertTriangle } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -10,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import AppHeader from "@/components/AppHeader"
 import useApi from "../hooks/useApi";
 import useMeta from "../hooks/useMeta";
+import { useNavigate } from "react-router";
 
 // Color schemes for different election types
 const getElectionColors = (type) => {
@@ -49,22 +49,16 @@ const getStatusBadge = (status) => {
           Active
         </Badge>
       )
-    case "Completed":
+    case "Ended":
       return (
         <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200 flex items-center justify-center text-center">
-          Completed
+          Ended
         </Badge>
       )
     case "Upcoming":
       return (
         <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 flex items-center justify-center text-center">
           Upcoming
-        </Badge>
-      )
-    case "Draft":
-      return (
-        <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 flex items-center justify-center text-center">
-          Draft
         </Badge>
       )
     default:
@@ -159,6 +153,7 @@ export default function VoterElections() {
   const [isLoading, setIsLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
   const [elections, setElections] = useState([])
+  const navigate = useNavigate();
 
   useMeta({
     title: "VoteApp | Elections",
@@ -171,7 +166,6 @@ export default function VoterElections() {
       try {
         const data = await fetchElections();
         setElections(data.results);
-        console.log(data.results);
       } catch (error) {
         console.error("Error fetching elections:", error);
       } finally {
@@ -183,18 +177,18 @@ export default function VoterElections() {
   }, []);
 
   function getElectionStatus(startDate, endDate) {
-  const now = new Date()
-  const start = parseISO(startDate)   // full date+time
-  const end = parseISO(endDate)       // full date+time
+    const now = new Date()
+    const start = parseISO(startDate)   // full date+time
+    const end = parseISO(endDate)       // full date+time
 
-  if (isAfter(start, now)) {
-    return "Upcoming"   // hasn't started yet
+    if (isAfter(start, now)) {
+      return "Upcoming"   // hasn't started yet
+    }
+    if (isBefore(end, now)) {
+      return "Ended"  // already ended
+    }
+    return "Active"       // between start and end
   }
-  if (isBefore(end, now)) {
-    return "Completed"  // already ended
-  }
-  return "Active"       // between start and end
-}
 
   if (isLoading) {
     return <LoadingSkeleton />
@@ -268,11 +262,11 @@ export default function VoterElections() {
                       </div>
                       <div className="flex items-center gap-2">
                         <Calendar className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-foreground">{format(election.start_date, "dd/MM/yyyy")}</span>
+                        <span className="text-foreground">{format(election.start_date, "dd/MM/yyyy hh:mm:ss a")}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <Clock className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-foreground">Ends {format(election.end_date, "dd/MM/yyyy")}</span>
+                        <span className="text-foreground">Ends {format(election.end_date, "dd/MM/yyyy hh:mm:ss a")}</span>
                       </div>
                     </div>
 
@@ -285,7 +279,7 @@ export default function VoterElections() {
                     {/* Action Button */}
                     <div className="pt-2">
                       <Button
-                        onClick={() => {}}
+                        onClick={() => navigate(`/elections/${election.id}`)}
                         className="w-full bg-primary text-primary-foreground hover:bg-primary/90 dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
                       >
                         View Details & Vote
