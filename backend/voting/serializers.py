@@ -136,10 +136,11 @@ class UpdateCandidateSerializer(serializers.ModelSerializer):
 
 class SimpleCandidateSerializer(serializers.ModelSerializer):
     votes = serializers.IntegerField(source="vote_count", read_only=True)
+    role_display = serializers.CharField(source="get_role_display", read_only=True)
 
     class Meta:
         model = Candidate
-        fields = ["id", "name", "role", "campaign_slogan", "photo", "votes"]
+        fields = ["id", "name", "role_display", "campaign_slogan", "photo", "votes"]
 
 
 class ElectionSerializer(serializers.ModelSerializer):
@@ -249,18 +250,29 @@ class CreateVoteSerializer(serializers.ModelSerializer):
                 "The selected candidate does not belong to the specified election."
             )
 
-        # Only allow voting during the active period
-        now = timezone.now()
-        if not (election.is_active and election.start_date <= now <= election.end_date):
-            raise serializers.ValidationError(f"Voting is only allowed between {election.start_date} and {election.end_date}.")
 
         # Check if the user has already voted in this election
         if Vote.objects.filter(voter=user, election=election).exists():
             raise serializers.ValidationError(
                 "You have already voted in this election."
             )
+        
+        # Only allow voting during the active period
+        now = timezone.now()
+        
+        if not election.is_active:
+            raise serializers.ValidationError("This election is not active.")
 
-        # Create the vote
+        if now < election.start_date:
+            raise serializers.ValidationError(
+                f"Election has not started yet. You can't vote early."
+            )
+
+        if now > election.end_date:
+            raise serializers.ValidationError(
+                f"Election has already ended. Voting is closed."
+            )
+
         vote = Vote.objects.create(
             voter=user,
             election=election,
