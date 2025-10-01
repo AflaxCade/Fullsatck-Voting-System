@@ -1,4 +1,4 @@
-import { Users, Vote, CalendarIcon, Home, UserCheck } from "lucide-react";
+import { Users, Vote, CalendarIcon, Home, UserCheck, VoteIcon as Ballot } from "lucide-react";
 import { useLocation, Link } from "react-router";
 
 import {
@@ -21,6 +21,9 @@ const navItems = [
   { title: "Votes", icon: Vote, url: "/votes" },
   { title: "Users", icon: UserCheck, url: "/users" },
 ];
+
+// Voter items (for regular users)
+const voterItems = [{ title: "Available Elections", icon: Ballot, url: "/home" }]
 
 function AppSidebar() {
   const location = useLocation();
@@ -58,6 +61,23 @@ function AppSidebar() {
                     asChild
                     isActive={location.pathname === item.url}
                   >
+                    <Link to={item.url} className="flex items-center gap-2">
+                      <item.icon className="size-4" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>Voting</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {voterItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild isActive={location.pathname === item.url}>
                     <Link to={item.url} className="flex items-center gap-2">
                       <item.icon className="size-4" />
                       <span>{item.title}</span>
