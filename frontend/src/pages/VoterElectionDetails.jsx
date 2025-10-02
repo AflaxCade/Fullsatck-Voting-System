@@ -119,13 +119,12 @@ export default function VoterElectionDetails() {
   const navigate = useNavigate();
   const api = useAxios();
 
-    useMeta({
+  useMeta({
     title: electionData ? `${electionData.election_type} Election Details` : 'Election Details',
     description: electionData ? `Details and candidates for the ${electionData.election_type} election.` : 'View details and candidates for this election.',
   });
 
   useEffect(() => {
-
     fetchElectionById();
   }, [id]);
 
@@ -165,6 +164,34 @@ export default function VoterElectionDetails() {
             <Skeleton className="h-10 w-40" />
             <Skeleton className="h-10 w-40" />
           </div>
+
+          {/* Election Header Card Skeleton */}
+          <Card className="border-l-4 border-l-purple-500 bg-purple-50 dark:bg-purple-950/20">
+            <CardHeader>
+              <div className="flex items-start justify-between">
+                <div className="space-y-2 flex-1">
+                  <Skeleton className="h-8 w-3/4" />
+                  <Skeleton className="h-4 w-full" />
+                  <div className="flex items-center gap-4">
+                    <Skeleton className="h-6 w-20" />
+                    <Skeleton className="h-4 w-32" />
+                  </div>
+                </div>
+                <Skeleton className="h-6 w-16" />
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Election Details Grid Skeleton */}
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i}>
+                    <Skeleton className="h-4 w-20 mb-1" />
+                    <Skeleton className="h-5 w-24" />
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Voting Status Alert Skeleton */}
           <div className="border rounded-lg p-4">
@@ -255,6 +282,7 @@ export default function VoterElectionDetails() {
         }
       );
       toast.success('Your vote has been submitted successfully!');
+      setSelectedCandidate(null);
       setShowVoteConfirmation(false);
       // Optionally, refetch election data or update state
     } catch (error) {
