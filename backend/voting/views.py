@@ -1,5 +1,6 @@
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
+from django.db.models import Q
 from rest_framework import viewsets, views
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
@@ -134,13 +135,8 @@ class ElectionViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["get"], permission_classes=[IsAdminUser])
     def results(self, request, pk=None):
         now = timezone.now()
-        # Annotate candidates with vote count
-        candidate_qs = Candidate.objects.annotate(vote_count=Count("vote"))
-
-        # Prefetch candidates into the election object
-        election = Election.objects.prefetch_related(
-            Prefetch("candidates", queryset=candidate_qs)
-        ).get(pk=pk)
+        # Get the election
+        election = get_object_or_404(Election.objects.prefetch_related("candidates"), pk=pk)
 
         # Check if the election has ended
         if (
@@ -150,10 +146,13 @@ class ElectionViewSet(viewsets.ModelViewSet):
                 {
                     "detail": "Election results are not available until the election ends."
                 },
-                status=status.HTTP_403_FORBIDDEN,  # Use 403 Forbidden for permission issues
+                status=status.HTTP_403_FORBIDDEN,
             )
 
-        candidates = list(election.candidates.all())
+        # Annotate each candidate with vote count for this election only
+        candidates = election.candidates.annotate(
+            vote_count=Count("vote", filter=Q(vote__election=election))
+        )
 
         # Calculate total votes for the election
         total_votes = sum(c.vote_count for c in candidates)
@@ -162,7 +161,8 @@ class ElectionViewSet(viewsets.ModelViewSet):
         results = sorted(
             [
                 {
-                    "candidate": c.name,
+                    "id": c.id,
+                    "candidate_name": c.name,
                     "role": c.get_role_display(),
                     "votes": c.vote_count,
                     "percentage": (
@@ -170,6 +170,7 @@ class ElectionViewSet(viewsets.ModelViewSet):
                         if total_votes > 0
                         else 0.0
                     ),
+                    "photo": request.build_absolute_uri(c.photo.url) if c.photo else None,
                 }
                 for c in candidates
             ],
@@ -182,6 +183,8 @@ class ElectionViewSet(viewsets.ModelViewSet):
                 "election": election.get_election_type_display(),
                 "total_votes": total_votes,
                 "results": results,
+                "start_date": election.start_date,
+                "end_date": election.end_date,
             }
         )
 
