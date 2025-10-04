@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { jwtDecode } from "jwt-decode";
 import AppHeader from "@/components/AppHeader"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -110,6 +111,9 @@ export default function VoterElectionDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const api = useAxios();
+
+  const decoded = jwtDecode(localStorage.getItem("authTokens") ? JSON.parse(localStorage.getItem("authTokens")).access : "");
+
 
   useMeta({
     title: electionData ? `${electionData.election_type} Election Details` : 'Election Details',
@@ -352,7 +356,7 @@ export default function VoterElectionDetails() {
               // Use date-fns isBefore for end date check
               const now = new Date();
               const end = parseISO(electionData.end_date);
-              if (isBefore(end, now)) {
+              if (isBefore(end, now) || decoded.role === 'admin') {
                 navigate(`/elections/${electionData.id}/results`);
               } else {
                 toast.warning("Election results are not available until the election ends.");
