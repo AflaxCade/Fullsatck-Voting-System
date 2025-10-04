@@ -52,26 +52,18 @@ const getRoleColors = (type) => {
   switch (type) {
     case "President":
       return {
-        border: "border-l-purple-500",
-        bg: "bg-purple-50 dark:bg-purple-950/20",
         badge: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
       }
     case "Vice President":
       return {
-        border: "border-l-blue-500",
-        bg: "bg-blue-50 dark:bg-blue-950/20",
         badge: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
       }
     case "Secretary":
       return {
-        border: "border-l-green-500",
-        bg: "bg-green-50 dark:bg-green-950/20",
         badge: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
       }
     default:
       return {
-        border: "border-l-gray-500",
-        bg: "bg-gray-50 dark:bg-gray-950/20",
         badge: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200",
       }
   }
@@ -356,6 +348,7 @@ export default function VoterElectionDetails() {
 
           <Button
             className="bg-primary text-primary-foreground hover:bg-primary/90"
+            onClick={() => navigate(`/elections/${electionData.id}/results`)}
           >
             View Results
           </Button>
@@ -366,7 +359,7 @@ export default function VoterElectionDetails() {
           <CardHeader>
             <div className="flex items-start justify-between">
               <div className="space-y-2">
-                <CardTitle className="text-2xl font-bold text-foreground">{format(electionData.start_date, "yyyy")} {electionData.election_type}</CardTitle>
+                <CardTitle className="text-2xl font-bold text-foreground">{format(electionData.start_date, "yyyy")} {electionData.election_type} Election</CardTitle>
                 <p className="text-muted-foreground">National presidential election to choose the next President of the United States</p>
                 <div className="flex items-center gap-4 text-sm">
                   <div className="flex items-center gap-1">
