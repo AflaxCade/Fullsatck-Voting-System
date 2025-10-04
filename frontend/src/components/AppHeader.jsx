@@ -11,12 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-let SidebarTrigger = null;
-try {
-  SidebarTrigger = require("./ui/sidebar").SidebarTrigger;
-} catch (error) {
-  // SidebarTrigger not available
-}
+import { SafeSidebarTrigger as SidebarTrigger } from './SafeSidebarTrigger';
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { useTheme } from "./ThemeProvider";
 import { Link } from "react-router";
@@ -39,7 +34,7 @@ function AppHeader({
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-2 border-b bg-background px-4 min-w-0">
-  {showSidebarTrigger && SidebarTrigger && <SidebarTrigger className="-ml-1 flex-shrink-0" />}
+      {showSidebarTrigger && <SidebarTrigger className="-ml-1 flex-shrink-0" />}
 
       <div className="flex flex-1 items-center gap-2 min-w-0">
         <div className="relative flex-1 max-w-md min-w-0">
