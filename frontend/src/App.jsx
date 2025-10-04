@@ -16,6 +16,7 @@ import ScrollToTop from "./utils/ScrollToTop";
 import PrivateRoute from "./utils/PrivateRoute";
 import PublicRoute from "./utils/PublicRoute";
 import VoterElectionDetails from "./pages/VoterElectionDetails";
+import ElectionResults from "./pages/ElectionResults";
 
 function App() {
   return (
@@ -35,7 +36,8 @@ function App() {
         <Route path="users" element={<PrivateRoute allowedRoles={['admin']}><Users /></PrivateRoute>} />
         {/* Voter-only routes */}
         <Route path="home" element={<PrivateRoute allowedRoles={['voter', 'admin']}><VoterElections /></PrivateRoute>} />
-          <Route path="elections/:id" element={<PrivateRoute allowedRoles={['voter', 'admin']}><VoterElectionDetails /></PrivateRoute>} />
+        <Route path="elections/:id" element={<PrivateRoute allowedRoles={['voter', 'admin']}><VoterElectionDetails /></PrivateRoute>} />
+        <Route path="elections/:id/results" element={<PrivateRoute allowedRoles={['admin', 'voter']}><ElectionResults /></PrivateRoute>} />
         {/* Shared (any authenticated role) */}
         <Route path="profile" element={<PrivateRoute allowedRoles={['admin', 'voter']}><Profile /></PrivateRoute>} />
         {/* Catch-all for 404 */}
