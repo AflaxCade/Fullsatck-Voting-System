@@ -1,4 +1,3 @@
-import React from "react";
 import { useContext, useState } from "react";
 import AuthContext from '../context/AuthContext'
 import { useNavigate, Link } from "react-router";
@@ -29,7 +28,7 @@ function Login() {
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-  const { loginUser, logoutUser } = useContext(AuthContext);
+  const { loginUser } = useContext(AuthContext);
   
   useMeta({
     title: "VoteApp | Login",
@@ -67,14 +66,6 @@ function Login() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleSocialLogin = (provider) => {
-    // toast({
-    //   title: `${provider} Login`,
-    //   description: `Redirecting to ${provider} authentication...`,
-    // });
-    // Implement social login logic here
   };
 
   return (
@@ -181,50 +172,6 @@ function Login() {
               )}
             </Button>
           </form>
-
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <Separator className="w-full" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
-                Or continue with
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <Button
-              variant="outline"
-              onClick={() => handleSocialLogin("Google")}
-              disabled={isLoading}
-              className="w-full"
-            >
-              <FcGoogle className="mr-2 h-4 w-4" />
-              Google
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => handleSocialLogin("Facebook")}
-              disabled={isLoading}
-              className="w-full"
-            >
-              <FaFacebookF color="#1877F2" className="mr-2 h-4 w-4" />
-              Facebook
-            </Button>
-          </div>
-
-          <div className="text-center text-sm">
-            <span className="text-muted-foreground">
-              {"Don't have an account? "}
-            </span>
-            <Link
-              to="/register"
-              className="text-blue-600 hover:text-blue-500 hover:underline font-medium"
-            >
-              Sign up
-            </Link>
-          </div>
         </CardContent>
       </Card>
     </div>
