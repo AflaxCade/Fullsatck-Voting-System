@@ -348,7 +348,16 @@ export default function VoterElectionDetails() {
 
           <Button
             className="bg-primary text-primary-foreground hover:bg-primary/90"
-            onClick={() => navigate(`/elections/${electionData.id}/results`)}
+            onClick={() => {
+              // Use date-fns isBefore for end date check
+              const now = new Date();
+              const end = parseISO(electionData.end_date);
+              if (isBefore(end, now)) {
+                navigate(`/elections/${electionData.id}/results`);
+              } else {
+                toast.warning("Election results are not available until the election ends.");
+              }
+            }}
           >
             View Results
           </Button>
