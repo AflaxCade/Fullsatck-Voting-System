@@ -131,12 +131,8 @@ const LoadingSkeleton = () => {
                   {Array.from({ length: 4 }).map((_, j) => (
                     <div key={j} className="space-y-1">
                       <Skeleton className="h-4 w-20" />
-                      <Skeleton className="h-4 w-16" />
                     </div>
                   ))}
-                </div>
-                <div className="space-y-2">
-                  <Skeleton className="h-3 w-48" />
                 </div>
                 <Skeleton className="h-10 w-full" />
               </CardContent>
@@ -239,7 +235,11 @@ export default function VoterElections() {
                     <div className="flex items-start justify-between">
                       <div className="space-y-1">
                         <CardTitle className="text-lg font-semibold text-foreground">{format(election.start_date, "yyyy")} {election.election_type} Election</CardTitle>
-                        <p className="text-sm text-muted-foreground">National presidential election to choose the next President of the United States</p>
+                        <p className="text-sm text-muted-foreground">
+                          {election.election_type === "Presidential" && "Election to choose the next President of the Student Union."}
+                          {election.election_type === "Vice Presidential" && "Election to select the next Vice President of the Student Union."}
+                          {election.election_type === "Secretary" && "Election to appoint the next Secretary of the Student Union."}
+                        </p>
                       </div>
                       <div className="flex flex-col gap-2">
                         {getStatusBadge(getElectionStatus(election.start_date, election.end_date))}
@@ -268,12 +268,6 @@ export default function VoterElections() {
                         <Clock className="h-4 w-4 text-muted-foreground" />
                         <span className="text-foreground">Ends {format(election.end_date, "dd/MM/yyyy hh:mm:ss a")}</span>
                       </div>
-                    </div>
-
-                    {/* Eligible Voters */}
-                    <div className="text-sm">
-                      <span className="text-muted-foreground">Eligible Voters: </span>
-                      <span className="font-medium text-foreground">150,000,000</span>
                     </div>
 
                     {/* Action Button */}
