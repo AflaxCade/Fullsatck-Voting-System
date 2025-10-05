@@ -341,7 +341,11 @@ export default function ElectionResults() {
                                     <TrendingUp className="h-6 w-6" />
                                     {format(electionResults.start_date, "yyyy")} {electionResults.election} Election
                                 </CardTitle>
-                                <p className="text-muted-foreground">This is a random description text for the election. It provides an overview of the election, its significance, and any other relevant details that users might find useful.</p>
+                                <p className="text-muted-foreground">
+                                    {electionResults.election === "Presidential" && "Official results for the Presidential election. See who has been elected as the next President of the Student Union."}
+                                    {electionResults.election === "Vice Presidential" && "Official results for the Vice Presidential election. Discover the next Vice President of the Student Union."}
+                                    {electionResults.election === "Secretary" && "Official results for the Secretary election. Find out who will serve as the next Secretary of the Student Union."}
+                                </p>
                                 <div className="flex items-center gap-4 text-sm">
                                     <Badge variant="outline" className="bg-background text-foreground border-border">
                                         {electionResults.election}
