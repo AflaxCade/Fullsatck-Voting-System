@@ -574,7 +574,7 @@ export default function Profile() {
                         <Label htmlFor="phone">Phone Number</Label>
                         <Input
                           id="phone"
-                          value={profile.phone}
+                          value={profile.phone || ""}
                           onChange={(e) =>
                             handleInputChange("phone", e.target.value)
                           }
@@ -600,24 +600,11 @@ export default function Profile() {
                       <Label htmlFor="address">Address</Label>
                       <Input
                         id="address"
-                        value={profile.address}
+                        value={profile.address || ""}
                         onChange={(e) =>
                           handleInputChange("address", e.target.value)
                         }
                         disabled={!isEditing}
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="bio">Bio</Label>
-                      <Textarea
-                        id="bio"
-                        value="Experienced administrator with over 10 years in election management and democratic processes. Passionate about ensuring fair and transparent voting systems."
-                        onChange={(e) =>
-                          handleInputChange("bio", e.target.value)
-                        }
-                        disabled={!isEditing}
-                        rows={4}
                       />
                     </div>
                   </CardContent>
