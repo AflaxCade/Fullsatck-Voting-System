@@ -373,7 +373,11 @@ export default function VoterElectionDetails() {
             <div className="flex items-start justify-between">
               <div className="space-y-2">
                 <CardTitle className="text-2xl font-bold text-foreground">{format(electionData.start_date, "yyyy")} {electionData.election_type} Election</CardTitle>
-                <p className="text-muted-foreground">National presidential election to choose the next President of the United States</p>
+                <p className="text-muted-foreground">
+                  {electionData.election_type === "Presidential" && "Election to choose the next President of the Student Union."}
+                  {electionData.election_type === "Vice Presidential" && "Election to select the next Vice President of the Student Union."}
+                  {electionData.election_type === "Secretary" && "Election to appoint the next Secretary of the Student Union."}
+                </p>
                 <div className="flex items-center gap-4 text-sm">
                   <div className="flex items-center gap-1">
                     <Badge variant="outline" className="bg-background text-foreground border-border">
@@ -515,8 +519,8 @@ export default function VoterElectionDetails() {
                     </Avatar>
                     <div>
                       <h4 className="font-semibold text-foreground">{selectedCandidateData.name}</h4>
-                      <Badge className={`${getRoleColors(selectedCandidateData.role).badge} mt-1`}>
-                        {selectedCandidateData.role}
+                      <Badge className={`${getRoleColors(selectedCandidateData.role_display).badge} mt-1`}>
+                        {selectedCandidateData.role_display}
                       </Badge>
                     </div>
                   </div>
