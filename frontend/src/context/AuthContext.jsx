@@ -1,4 +1,4 @@
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router";
 import { jwtDecode } from "jwt-decode";
 import { getValidAccessToken } from "../utils/tokenHelper";
@@ -21,8 +21,27 @@ export const AuthProvider = ({ children }) => {
             : null
     );
     const [user, setUser] = useState(() => localStorage.getItem('authTokens') ? jwtDecode(localStorage.getItem('authTokens')) : null);
+    const [userProfile, setUserProfile] = useState(null);
 
     const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const handleTokenUpdate = () => {
+            const newTokens = localStorage.getItem("authTokens");
+            const newTokensParsed = newTokens ? JSON.parse(newTokens) : null;
+            setAuthTokens(newTokensParsed);
+            if (newTokensParsed) {
+                setUser(jwtDecode(newTokensParsed.access));
+            } else {
+                setUser(null);
+            }
+        };
+
+        window.addEventListener("token_updated", handleTokenUpdate);
+        return () => {
+            window.removeEventListener("token_updated", handleTokenUpdate);
+        };
+    }, []);
 
     const loginUser = async (username, password) => {
         try {
@@ -74,27 +93,48 @@ export const AuthProvider = ({ children }) => {
         } finally {
             setAuthTokens(null);
             setUser(null);
+            setUserProfile(null);
             localStorage.removeItem('authTokens');
             navigate('/login');
             toast.info("You have been logged out. Please log in again.");
         }
     };
 
+    const fetchProfile = useCallback(async () => {
+        try {
+            const tokens = await getValidAccessToken();
+            if (tokens?.access) {
+                const res = await axios.get(`${apiUrl}/api/profiles/me/`, {
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `JWT ${tokens.access}`,
+                    },
+                });
+                setUserProfile(res.data);
+            }
+        } catch (error) {
+            console.error('Failed to fetch user profile:', error);
+        }
+    }, []);
+
     useEffect(() => {
         if (authTokens) {
-            setUser(jwtDecode(authTokens.access))
+            fetchProfile();
         }
-        setLoading(false);
-
-    }, [authTokens, loading]);
+        if(loading) {
+            setLoading(false);
+        }
+    }, [authTokens, fetchProfile, loading]);
 
     const contextData = {
         user,
         setUser,
+        userProfile,
         authTokens,
         setAuthTokens,
         loginUser,
         logoutUser,
+        refetchUserProfile: fetchProfile,
     };
 
     return (
