@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
+import AuthContext from "../context/AuthContext";
 import {
   User, Mail, Phone, MapPin, Calendar, Edit, Camera, Shield, Activity,
   Award, Vote, Clock, ArrowLeft, Eye, EyeOff, CheckCircle, XCircle
@@ -38,6 +39,7 @@ export default function Profile() {
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState(null);
   const { fetchUserProfile, fetchVotes } = useApi();
+  const { refetchUserProfile } = useContext(AuthContext);
   const [profile, setProfile] = useState({});
   const [votes, setVotes] = useState([]);
 
@@ -81,6 +83,7 @@ export default function Profile() {
       });
 
       setProfile(response.data);
+      await refetchUserProfile();
       toast.success("Profile updated successfully!");
       setIsEditing(false);
     } catch (error) {
