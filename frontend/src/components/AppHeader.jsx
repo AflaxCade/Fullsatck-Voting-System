@@ -1,8 +1,8 @@
-import  { useContext } from 'react'
-import AuthContext from '../context/AuthContext'
-import { Bell, Moon, Search, Sun } from "lucide-react";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
+import { useContext } from 'react';
+import AuthContext from '../context/AuthContext';
+import { Bell, Moon, Search, Sun } from 'lucide-react';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,26 +10,26 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
+} from './ui/dropdown-menu';
 import { SafeSidebarTrigger as SidebarTrigger } from './SafeSidebarTrigger';
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { useTheme } from "./ThemeProvider";
-import { Link } from "react-router";
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { useTheme } from './ThemeProvider';
+import { Link } from 'react-router';
+import { Skeleton } from './ui/skeleton';
 
 function AppHeader({
-  searchPlaceholder = "Search...",
-  searchValue = "",
+  searchPlaceholder = 'Search...',
+  searchValue = '',
   onSearchChange,
   showSidebarTrigger = true,
 }) {
   const { theme, setTheme } = useTheme();
-  const { user, logoutUser } = useContext(AuthContext);
-  const apiUrl = import.meta.env.VITE_API_BASE_URL;
+  const { logoutUser, userProfile } = useContext(AuthContext);
 
-  const imgurl = apiUrl + (user?.profile_picture);
+  const imgurl = userProfile?.profile_picture ? `${userProfile.profile_picture}` : '';
 
   const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark");
+    setTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
   return (
@@ -56,7 +56,7 @@ function AppHeader({
           onClick={toggleTheme}
           className="h-8 w-8"
         >
-          {theme === "dark" ? (
+          {theme === 'dark' ? (
             <Sun className="h-4 w-4" />
           ) : (
             <Moon className="h-4 w-4" />
@@ -73,22 +73,32 @@ function AppHeader({
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-8 w-8 rounded-full">
               <Avatar className="h-8 w-8">
-                <AvatarImage src={imgurl}  alt="Profile" />
-                <AvatarFallback>AD</AvatarFallback>
+                <AvatarImage src={imgurl} alt="Profile" />
+                <AvatarFallback>
+                  {userProfile?.first_name?.[0] || ''}
+                  {userProfile?.last_name?.[0] || ''}
+                </AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-56" align="end" forceMount>
             <DropdownMenuLabel className="font-normal">
               <div className="flex flex-col space-y-1">
-                {user.role === "admin" ? (
-                  <p className="text-sm font-medium leading-none">Admin User</p>
+                {!userProfile ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-3 w-32" />
+                  </div>
                 ) : (
-                  <p className="text-sm font-medium leading-none">Voter User</p>
+                  <>
+                    <p className="text-sm font-medium leading-none">
+                      {userProfile.role === "admin" ? "Admin User" : "Voter User"}
+                    </p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                      {userProfile.email || "No email provided"}
+                    </p>
+                  </>
                 )}
-                <p className="text-xs leading-none text-muted-foreground">
-                  {user?.email || "No email provided"}
-                </p>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
