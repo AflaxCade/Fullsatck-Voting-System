@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useMemo } from 'react';
 import AuthContext from '../context/AuthContext';
 import { getValidAccessToken } from '../utils/tokenHelper';
 
@@ -8,9 +8,9 @@ const apiUrl = import.meta.env.VITE_API_BASE_URL;
 const useAxios = () => {
     const { authTokens, logoutUser } = useContext(AuthContext);
 
-    const axiosInstance = axios.create({
+    const axiosInstance = useMemo(() => axios.create({
         baseURL: apiUrl,
-    });
+    }), []);
 
     useEffect(() => {
         const requestInterceptor = axiosInstance.interceptors.request.use(
@@ -39,7 +39,7 @@ const useAxios = () => {
         return () => {
             axiosInstance.interceptors.request.eject(requestInterceptor);
         };
-    }, [authTokens, logoutUser]);
+    }, [authTokens, logoutUser, axiosInstance]);
 
     return axiosInstance;
 };
