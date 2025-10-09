@@ -107,6 +107,11 @@ const LoadingSkeleton = () => {
           </CardContent>
         </Card>
 
+        <div className="flex justify-end gap-2">
+          <Skeleton className="h-10 w-45" />
+        </div>
+
+
         {/* Elections Grid Skeleton */}
         <div className="grid gap-6 md:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -151,6 +156,7 @@ export default function VoterElections() {
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [searchTerm, setSearchTerm] = useState("")
   const [elections, setElections] = useState([])
+  const [typeFilter, setTypeFilter] = useState("all")
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const navigate = useNavigate();
@@ -163,8 +169,12 @@ export default function VoterElections() {
   useEffect(() => {
     const getElections = async () => {
       setIsLoading(true);
+      setElections([]); // Reset elections on filter change
       try {
-        const data = await fetchElections(1);
+        const filters = {};
+        if (typeFilter !== 'all') filters.election_type = typeFilter;
+
+        const data = await fetchElections(1, filters);
         setElections(data.results);
         setHasMore(data.next !== null);
         setPage(1);
@@ -176,7 +186,7 @@ export default function VoterElections() {
     };
 
     getElections();
-  }, []);
+  }, [typeFilter]);
 
   const handleLoadMore = async () => {
     if (!hasMore || isFetchingMore) return;
@@ -184,7 +194,10 @@ export default function VoterElections() {
     setIsFetchingMore(true);
     const nextPage = page + 1;
     try {
-      const data = await fetchElections(nextPage);
+      const filters = {};
+      if (typeFilter !== 'all') filters.election_type = typeFilter;
+
+      const data = await fetchElections(nextPage, filters);
       setElections((prevElections) => [...prevElections, ...data.results]);
       setHasMore(data.next !== null);
       setPage(nextPage);
@@ -242,6 +255,32 @@ export default function VoterElections() {
             Make sure you are eligible to vote in each election before participating.
           </AlertDescription>
         </Alert>
+
+        {/* Filters */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end">
+          <div className="flex gap-2">
+            <Select value={typeFilter} onValueChange={setTypeFilter}>
+              <SelectTrigger className="w-45 bg-background text-foreground border-input">
+                <Filter className="h-4 w-4 mr-2" />
+                <SelectValue placeholder="Election Type" />
+              </SelectTrigger>
+              <SelectContent className="bg-background border-border">
+                <SelectItem value="all" className="text-foreground hover:bg-accent">
+                  All Types
+                </SelectItem>
+                <SelectItem value="PR" className="text-foreground hover:bg-accent">
+                  Presidential
+                </SelectItem>
+                <SelectItem value="VP" className="text-foreground hover:bg-accent">
+                  Vice Presidential
+                </SelectItem>
+                <SelectItem value="SC" className="text-foreground hover:bg-accent">
+                  Secretary
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
 
         {/* Elections Grid */}
         <div className="grid gap-6 md:grid-cols-2">
