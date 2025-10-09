@@ -21,16 +21,6 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         token = super().get_token(user)
 
         # Add custom claims
-        token['username'] = user.username
-        token['email'] = user.email
-        token['first_name'] = user.first_name
-        token['last_name'] = user.last_name
-        
-        # Add profile picture if it exists
-        if hasattr(user, 'profile') and user.profile.profile_picture:
-            token['profile_picture'] = user.profile.profile_picture.url
-        else:
-            token['profile_picture'] = None
         token['role'] = user.profile.role
 
         return token
