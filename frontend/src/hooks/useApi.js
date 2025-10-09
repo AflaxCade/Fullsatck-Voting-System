@@ -23,9 +23,13 @@ const useApi = () => {
     }
   };
 
-  const fetchElections = async (page = 1) => {
+  const fetchElections = async (page = 1, filters = {}) => {
     try {
-      const res = await axios.get(`/api/elections/?page=${page}`);
+      const params = new URLSearchParams({ page });
+      if (filters.election_type) {
+        params.append('election_type', filters.election_type);
+      }
+      const res = await axios.get(`/api/elections/?${params.toString()}`);
       return res.data;
     } catch (error) {
       console.error('Failed to fetch elections:', error);
