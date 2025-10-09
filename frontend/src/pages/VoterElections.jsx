@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react"
 import { format, parseISO, isBefore, isAfter } from "date-fns"
-import { Calendar, MapPin, Users, Clock, AlertTriangle } from "lucide-react"
+import { Filter, Calendar, MapPin, Users, Clock, AlertTriangle } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import AppHeader from "@/components/AppHeader"
 import useApi from "../hooks/useApi";
@@ -147,8 +148,11 @@ const LoadingSkeleton = () => {
 export default function VoterElections() {
   const { fetchElections } = useApi();
   const [isLoading, setIsLoading] = useState(true)
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [searchTerm, setSearchTerm] = useState("")
   const [elections, setElections] = useState([])
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const navigate = useNavigate();
 
   useMeta({
@@ -160,8 +164,10 @@ export default function VoterElections() {
     const getElections = async () => {
       setIsLoading(true);
       try {
-        const data = await fetchElections();
+        const data = await fetchElections(1);
         setElections(data.results);
+        setHasMore(data.next !== null);
+        setPage(1);
       } catch (error) {
         console.error("Error fetching elections:", error);
       } finally {
@@ -171,6 +177,23 @@ export default function VoterElections() {
 
     getElections();
   }, []);
+
+  const handleLoadMore = async () => {
+    if (!hasMore || isFetchingMore) return;
+
+    setIsFetchingMore(true);
+    const nextPage = page + 1;
+    try {
+      const data = await fetchElections(nextPage);
+      setElections((prevElections) => [...prevElections, ...data.results]);
+      setHasMore(data.next !== null);
+      setPage(nextPage);
+    } catch (error) {
+      console.error("Error fetching more elections:", error);
+    } finally {
+      setIsFetchingMore(false);
+    }
+  };
 
   function getElectionStatus(startDate, endDate) {
     const now = new Date()
@@ -219,7 +242,6 @@ export default function VoterElections() {
             Make sure you are eligible to vote in each election before participating.
           </AlertDescription>
         </Alert>
-
 
         {/* Elections Grid */}
         <div className="grid gap-6 md:grid-cols-2">
@@ -295,6 +317,21 @@ export default function VoterElections() {
             </div>
           )}
         </div>
+
+        
+        {/* Load More Button */}
+        {hasMore && (
+          <div className="flex justify-center pt-4">
+            <Button
+              onClick={handleLoadMore}
+              variant="outline"
+              className="bg-background text-foreground hover:bg-accent hover:text-accent-foreground"
+              disabled={isFetchingMore}
+            >
+              {isFetchingMore ? "Loading..." : "Load More Elections"}
+            </Button>
+          </div>
+        )}
       </main>
     </div>
   )
