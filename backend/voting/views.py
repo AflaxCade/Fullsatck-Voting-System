@@ -1,6 +1,7 @@
+from django.db.models import Q
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
-from django.db.models import Q
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets, views
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
@@ -101,6 +102,8 @@ class CandidateViewSet(viewsets.ModelViewSet):
 
 
 class ElectionViewSet(viewsets.ModelViewSet):
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['election_type']
     pagination_class = DefaultPagination
 
     def get_permissions(self):
