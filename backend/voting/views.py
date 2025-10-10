@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
@@ -29,6 +29,7 @@ from .serializers import CustomTokenObtainPairSerializer
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
+
 
 class ProfileViewSet(viewsets.ModelViewSet):
     queryset = Profile.objects.select_related("user")
@@ -80,7 +81,9 @@ class CandidateViewSet(viewsets.ModelViewSet):
         return [IsAuthenticated()]
 
     def get_queryset(self):
-        base_queryset = Candidate.objects.annotate(vote_count=Count("vote")).order_by("-created_at", "role")
+        base_queryset = Candidate.objects.annotate(vote_count=Count("vote")).order_by(
+            "-created_at", "role"
+        )
         if self.request.user.is_staff:
             return base_queryset
         return base_queryset.filter(is_active=True)
@@ -89,10 +92,14 @@ class CandidateViewSet(viewsets.ModelViewSet):
         if self.request.method in ["PATCH", "PUT"]:
             return UpdateCandidateSerializer
         return CandidateSerializer
-    
+
     @action(detail=False, methods=["get"], permission_classes=[IsAuthenticated])
     def active(self, request):
-        queryset = Candidate.objects.filter(is_active=True).annotate(vote_count=Count("vote")).order_by("-created_at", "role")
+        queryset = (
+            Candidate.objects.filter(is_active=True)
+            .annotate(vote_count=Count("vote"))
+            .order_by("-created_at", "role")
+        )
         page = self.paginate_queryset(queryset)
         if page is not None:
             serializer = self.get_serializer(page, many=True)
@@ -127,6 +134,10 @@ class ElectionViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         candidate_qs = Candidate.objects.annotate(vote_count=Count("vote"))
+        candidate_qs = Candidate.objects.only(
+            "id", "name", "role","campaign_slogan" ,"photo"
+        ).annotate(vote_count=Count("vote"))
+
         if self.request.user.is_staff:
             return Election.objects.prefetch_related(
                 Prefetch("candidates", queryset=candidate_qs)
@@ -155,31 +166,22 @@ class ElectionViewSet(viewsets.ModelViewSet):
         # Annotate each candidate with vote count for this election only
         candidates = election.candidates.annotate(
             vote_count=Count("vote", filter=Q(vote__election=election))
-        )
+        ).order_by('-vote_count')
 
-        # Calculate total votes for the election
-        total_votes = sum(c.vote_count for c in candidates)
+        total_votes = candidates.aggregate(total=Sum("vote_count"))["total"] or 0
 
         # Prepare results sorted by most votes
-        results = sorted(
-            [
-                {
-                    "id": c.id,
-                    "candidate_name": c.name,
-                    "role": c.get_role_display(),
-                    "votes": c.vote_count,
-                    "percentage": (
-                        round((c.vote_count / total_votes) * 100, 2)
-                        if total_votes > 0
-                        else 0.0
-                    ),
-                    "photo": request.build_absolute_uri(c.photo.url) if c.photo else None,
-                }
-                for c in candidates
-            ],
-            key=lambda x: x["votes"],
-            reverse=True,
-        )
+        results = [
+            {
+                "id": c.id,
+                "candidate_name": c.name,
+                "role": c.get_role_display(),
+                "votes": c.vote_count,
+                "percentage": round((c.vote_count / total_votes) * 100, 2) if total_votes else 0.0,
+                "photo": request.build_absolute_uri(c.photo.url) if c.photo else None,
+            }
+            for c in candidates
+        ]
 
         return Response(
             {
