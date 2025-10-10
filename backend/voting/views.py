@@ -110,7 +110,7 @@ class CandidateViewSet(viewsets.ModelViewSet):
 
 class ElectionViewSet(viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend]
-    filterset_fields = ['election_type']
+    filterset_fields = ["election_type"]
     pagination_class = DefaultPagination
 
     def get_permissions(self):
@@ -135,7 +135,7 @@ class ElectionViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         candidate_qs = Candidate.objects.annotate(vote_count=Count("vote"))
         candidate_qs = Candidate.objects.only(
-            "id", "name", "role","campaign_slogan" ,"photo"
+            "id", "name", "role", "campaign_slogan", "photo"
         ).annotate(vote_count=Count("vote"))
 
         if self.request.user.is_staff:
@@ -150,7 +150,9 @@ class ElectionViewSet(viewsets.ModelViewSet):
     def results(self, request, pk=None):
         now = timezone.now()
         # Get the election
-        election = get_object_or_404(Election.objects.prefetch_related("candidates"), pk=pk)
+        election = get_object_or_404(
+            Election.objects.prefetch_related("candidates"), pk=pk
+        )
 
         # Check if the election has ended
         if (
@@ -166,7 +168,7 @@ class ElectionViewSet(viewsets.ModelViewSet):
         # Annotate each candidate with vote count for this election only
         candidates = election.candidates.annotate(
             vote_count=Count("vote", filter=Q(vote__election=election))
-        ).order_by('-vote_count')
+        ).order_by("-vote_count")
 
         total_votes = candidates.aggregate(total=Sum("vote_count"))["total"] or 0
 
@@ -177,7 +179,9 @@ class ElectionViewSet(viewsets.ModelViewSet):
                 "candidate_name": c.name,
                 "role": c.get_role_display(),
                 "votes": c.vote_count,
-                "percentage": round((c.vote_count / total_votes) * 100, 2) if total_votes else 0.0,
+                "percentage": (
+                    round((c.vote_count / total_votes) * 100, 2) if total_votes else 0.0
+                ),
                 "photo": request.build_absolute_uri(c.photo.url) if c.photo else None,
             }
             for c in candidates
@@ -228,14 +232,19 @@ class LogoutView(views.APIView):
         try:
             refresh_token = request.data.get("refresh")
             if refresh_token is None:
-                return Response({"detail": "Refresh token is required."},
-                                status=status.HTTP_400_BAD_REQUEST)
+                return Response(
+                    {"detail": "Refresh token is required."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             token = RefreshToken(refresh_token)
             token.blacklist()
 
-            return Response({"detail": "Successfully logged out."},
-                            status=status.HTTP_205_RESET_CONTENT)
+            return Response(
+                {"detail": "Successfully logged out."},
+                status=status.HTTP_205_RESET_CONTENT,
+            )
         except Exception:
-            return Response({"detail": "Invalid token."},
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "Invalid token."}, status=status.HTTP_400_BAD_REQUEST
+            )
