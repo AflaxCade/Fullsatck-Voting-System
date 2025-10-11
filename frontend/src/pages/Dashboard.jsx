@@ -93,85 +93,83 @@ export default function Dashboard() {
 
 
   // Loading skeleton component
-  // Loading skeleton component
-function DashboardSkeleton() {
-  return (
-    <DashboardLayout>
-      {/* Header Skeleton */}
-      <div className="flex items-center justify-between">
-        <div className="space-y-2">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-4 w-96" />
+  function DashboardSkeleton() {
+    return (
+      <DashboardLayout>
+        {/* Header Skeleton */}
+        <div className="flex items-center justify-between">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-48" />
+            <Skeleton className="h-4 w-96" />
+          </div>
+          <Skeleton className="h-6 w-24" />
         </div>
-        <Skeleton className="h-6 w-24" />
-      </div>
 
-      {/* Stats Cards Skeleton */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Card key={i}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-4 w-4" />
+        {/* Stats Cards Skeleton */}
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Card key={i}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-4" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-8 w-20 mb-2" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Charts Skeleton */}
+        <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
+          {/* Bar Chart Skeleton */}
+          <Card className="min-w-0">
+            <CardHeader>
+              <Skeleton className="h-6 w-48" />
+              <Skeleton className="h-4 w-64" />
             </CardHeader>
-            <CardContent>
-              <Skeleton className="h-8 w-20 mb-2" />
-              <Skeleton className="h-3 w-32" />
+            <CardContent className="p-6">
+              <Skeleton className="h-[250px] sm:h-[300px] w-full" />
             </CardContent>
           </Card>
-        ))}
-      </div>
 
-      {/* Charts Skeleton */}
-      <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-        {/* Bar Chart Skeleton */}
-        <Card className="min-w-0">
+          {/* Pie Chart Skeleton */}
+          <Card className="min-w-0">
+            <CardHeader>
+              <Skeleton className="h-6 w-48" />
+              <Skeleton className="h-4 w-72" />
+            </CardHeader>
+            <CardContent className="p-6">
+              <Skeleton className="h-[250px] sm:h-[300px] w-full" />
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Recent Activity Skeleton */}
+        <Card>
           <CardHeader>
-            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-6 w-32" />
             <Skeleton className="h-4 w-64" />
           </CardHeader>
-          <CardContent className="p-6">
-            <Skeleton className="h-[250px] sm:h-[300px] w-full" />
-          </CardContent>
-        </Card>
-
-        {/* Pie Chart Skeleton */}
-        <Card className="min-w-0">
-          <CardHeader>
-            <Skeleton className="h-6 w-48" />
-            <Skeleton className="h-4 w-72" />
-          </CardHeader>
-          <CardContent className="p-6">
-            <Skeleton className="h-[250px] sm:h-[300px] w-full" />
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Recent Activity Skeleton */}
-      <Card>
-        <CardHeader>
-          <Skeleton className="h-6 w-32" />
-          <Skeleton className="h-4 w-64" />
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="flex items-center gap-4">
-                <Skeleton className="h-8 w-8 rounded-full flex-shrink-0" />
-                <div className="flex-1 min-w-0 space-y-2">
-                  <Skeleton className="h-4 w-64" />
-                  <Skeleton className="h-3 w-24" />
+          <CardContent>
+            <div className="space-y-4">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-4">
+                  <Skeleton className="h-8 w-8 rounded-full flex-shrink-0" />
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <Skeleton className="h-4 w-64" />
+                    <Skeleton className="h-3 w-24" />
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    </DashboardLayout>
-  )
-}
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </DashboardLayout>
+    )
+  }
   // Show loading state
- if (loading) {
+  if (loading) {
     return <DashboardSkeleton />
   }
 
@@ -197,24 +195,18 @@ function DashboardSkeleton() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.candidates}</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">{stats.activeCandidates}</span> active candidates
-            </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Active Elections
+              Total Elections
             </CardTitle>
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.elections}</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-blue-600">2</span> ending this week
-            </p>
           </CardContent>
         </Card>
 
@@ -225,24 +217,18 @@ function DashboardSkeleton() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.votes}</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+20.1%</span> from last election
-            </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Registered Users
+              All Registered Users
             </CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.users}</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+12.5%</span> from last month
-            </p>
           </CardContent>
         </Card>
       </div>
