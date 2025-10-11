@@ -1,44 +1,13 @@
 import { Button } from "./ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "./ui/select";
-import React from "react";
 
 export default function Pagination({
   currentPage,
   totalPages,
   onPageChange,
-  itemsPerPage,
-  onItemsPerPageChange,
-  itemsPerPageOptions = [5, 10, 20, 50],
 }) {
   return (
     <div className="flex flex-col space-y-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
-      <div className="flex items-center space-x-2">
-        <p className="text-sm font-medium">Rows per page</p>
-        <Select
-          value={itemsPerPage.toString()}
-          onValueChange={(value) => {
-            onItemsPerPageChange(Number(value));
-            onPageChange(1);
-          }}
-        >
-          <SelectTrigger className="h-8 w-[70px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent side="top">
-            {itemsPerPageOptions.map((option) => (
-              <SelectItem key={option} value={option.toString()}>
-                {option}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <div className="flex-1" />
 
       <div className="flex flex-col items-center space-y-2 sm:flex-row sm:space-y-0 sm:space-x-2">
         <div className="flex items-center space-x-1">
