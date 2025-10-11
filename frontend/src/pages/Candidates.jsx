@@ -57,10 +57,11 @@ import useApi from "../hooks/useApi";
 
 
 export default function Candidates() {
-  const [currentPage, setCurrentPage] = useState(1);
   const [candidates, setCandidates] = useState([]);
-  const [isLoading, setIsLoading] = useState(true)
+  const [totalCandidates, setTotalCandidates] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [isLoading, setIsLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [partyFilter, setPartyFilter] = useState("all");
@@ -79,8 +80,9 @@ export default function Candidates() {
     const getCandidates = async () => {
       setIsLoading(true)
       try {
-        const data = await fetchCandidates();
+        const data = await fetchCandidates(currentPage);
         setCandidates(data.results);
+        setTotalCandidates(data.count);
       } catch (error) {
         console.error("Error fetching candidates:", error);
       } finally {
@@ -88,7 +90,7 @@ export default function Candidates() {
       }
     }
     getCandidates();
-  }, []);
+  }, [currentPage]);
 
   // Advanced filter states
   const [dateRange, setDateRange] = useState({
@@ -120,9 +122,8 @@ export default function Candidates() {
   });
 
   // Pagination logic
-  const totalPages = Math.ceil(filteredCandidates.length / itemsPerPage);
+  const totalPages = Math.ceil(totalCandidates / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
 
 
   // Export functions
@@ -758,12 +759,8 @@ export default function Candidates() {
           {/* Results info */}
           <div className="flex items-center justify-between space-x-2 py-4">
             <div className="text-sm text-muted-foreground">
-              Showing {startIndex + 1} to{" "}
-              {Math.min(endIndex, filteredCandidates.length)} of{" "}
-              {filteredCandidates.length} candidates
-              {filteredCandidates.length !== candidatesData.length && (
-                <span> (filtered from {candidatesData.length} total)</span>
-              )}
+              Showing {totalCandidates > 0 ? startIndex + 1 : 0} to{" "}
+              {startIndex + candidates.length} of {totalCandidates} candidates
             </div>
           </div>
 
@@ -772,8 +769,6 @@ export default function Candidates() {
             currentPage={currentPage}
             totalPages={totalPages}
             onPageChange={setCurrentPage}
-            itemsPerPage={itemsPerPage}
-            onItemsPerPageChange={setItemsPerPage}
           />
         </CardContent>
       </Card>
