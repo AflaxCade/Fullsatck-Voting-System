@@ -76,11 +76,22 @@ export default function Candidates() {
   const { fetchCandidates } = useApi();
 
 
+  const handleStatusChange = (value) => {
+    setStatusFilter(value);
+    setCurrentPage(1);
+  };
+
   useEffect(() => {
     const getCandidates = async () => {
       setIsLoading(true)
       try {
-        const data = await fetchCandidates(currentPage);
+        const filters = {};
+        if (statusFilter === 'active') {
+          filters.is_active = true;
+        } else if (statusFilter === 'inactive') {
+          filters.is_active = false;
+        }
+        const data = await fetchCandidates(currentPage, filters);
         setCandidates(data.results);
         setTotalCandidates(data.count);
       } catch (error) {
@@ -90,7 +101,7 @@ export default function Candidates() {
       }
     }
     getCandidates();
-  }, [currentPage]);
+  }, [currentPage, statusFilter]);
 
   // Advanced filter states
   const [dateRange, setDateRange] = useState({
@@ -629,7 +640,7 @@ export default function Candidates() {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <Select value="" onValueChange={() => { }}>
+              <Select value={statusFilter} onValueChange={handleStatusChange}>
                 <SelectTrigger className="w-full sm:w-32">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
