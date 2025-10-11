@@ -1,22 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
-  Users,
-  Vote,
-  TrendingUp,
-  UserCheck,
   Plus,
   MoreHorizontal,
   Edit,
   Trash2,
   Eye,
-  Filter,
-  X,
   Download,
   FileText,
   FileSpreadsheet,
   FileJson,
   File,
-  CalendarIcon,
 } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
@@ -45,7 +38,6 @@ import {
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Calendar } from "@/components/ui/calendar";
 import {
   Select,
   SelectContent,
@@ -53,29 +45,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Slider } from "@/components/ui/slider";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton"
 import DashboardLayout from "@/components/DashboardLayout";
 import { candidatesData } from "../data/dummy";
-import CandidateDetailsModal  from "../components/CandidateDetailsModal";
+import CandidateDetailsModal from "../components/CandidateDetailsModal";
 import AddCandidateModal from "../components/AddCandidateModal";
 import EditCandidateModal from "../components/EditCandidateModal";
-import DeleteCandidateDialog  from "../components/DeleteCandidateDialog";
+import DeleteCandidateDialog from "../components/DeleteCandidateDialog";
 import Pagination from "../components/Pagination";
+import useApi from "../hooks/useApi";
 
-const uniqueParties = Array.from(new Set(candidatesData.map((c) => c.party)));
-const uniquePositions = Array.from(
-  new Set(candidatesData.map((c) => c.position))
-);
 
 export default function Candidates() {
   const [currentPage, setCurrentPage] = useState(1);
+  const [candidates, setCandidates] = useState([]);
+  const [isLoading, setIsLoading] = useState(true)
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -88,6 +72,23 @@ export default function Candidates() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deletingCandidate, setDeletingCandidate] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const { fetchCandidates } = useApi();
+
+
+  useEffect(() => {
+    const getCandidates = async () => {
+      setIsLoading(true)
+      try {
+        const data = await fetchCandidates();
+        setCandidates(data.results);
+      } catch (error) {
+        console.error("Error fetching candidates:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    getCandidates();
+  }, []);
 
   // Advanced filter states
   const [dateRange, setDateRange] = useState({
@@ -97,19 +98,7 @@ export default function Candidates() {
   const [voteRange, setVoteRange] = useState([0, 20000]);
   const [selectedParties, setSelectedParties] = useState([]);
   const [selectedPositions, setSelectedPositions] = useState([]);
-  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
-  // Clear all filters
-  const clearAllFilters = () => {
-    setSearchTerm("");
-    setStatusFilter("all");
-    setPartyFilter("all");
-    setDateRange({ from: undefined, to: undefined });
-    setVoteRange([0, 20000]);
-    setSelectedParties([]);
-    setSelectedPositions([]);
-    setCurrentPage(1);
-  };
 
   // Filter candidates based on search and filters
   const filteredCandidates = candidatesData.filter((candidate) => {
@@ -123,28 +112,10 @@ export default function Candidates() {
     const matchesParty =
       partyFilter === "all" || candidate.party === partyFilter;
 
-    // Advanced filters
-    const matchesDateRange =
-      !dateRange.from ||
-      !dateRange.to ||
-      (candidate.registrationDate >= dateRange.from &&
-        candidate.registrationDate <= dateRange.to);
-    const matchesVoteRange =
-      candidate.votes >= voteRange[0] && candidate.votes <= voteRange[1];
-    const matchesSelectedParties =
-      selectedParties.length === 0 || selectedParties.includes(candidate.party);
-    const matchesSelectedPositions =
-      selectedPositions.length === 0 ||
-      selectedPositions.includes(candidate.position);
-
     return (
       matchesSearch &&
       matchesStatus &&
-      matchesParty &&
-      matchesDateRange &&
-      matchesVoteRange &&
-      matchesSelectedParties &&
-      matchesSelectedPositions
+      matchesParty
     );
   });
 
@@ -152,16 +123,7 @@ export default function Candidates() {
   const totalPages = Math.ceil(filteredCandidates.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const currentCandidates = filteredCandidates.slice(startIndex, endIndex);
 
-  // Check if any advanced filters are active
-  const hasActiveAdvancedFilters =
-    dateRange.from ||
-    dateRange.to ||
-    voteRange[0] > 0 ||
-    voteRange[1] < 20000 ||
-    selectedParties.length > 0 ||
-    selectedPositions.length > 0;
 
   // Export functions
   const exportToCSV = () => {
@@ -313,21 +275,18 @@ export default function Candidates() {
         <div class="meta">
           <p><strong>Generated:</strong> ${format(new Date(), "PPP 'at' p")}</p>
           <p><strong>Total Records:</strong> ${filteredCandidates.length}</p>
-          ${
-            searchTerm
-              ? `<p><strong>Search Term:</strong> "${searchTerm}"</p>`
-              : ""
-          }
-          ${
-            statusFilter !== "all"
-              ? `<p><strong>Status Filter:</strong> ${statusFilter}</p>`
-              : ""
-          }
-          ${
-            partyFilter !== "all"
-              ? `<p><strong>Party Filter:</strong> ${partyFilter}</p>`
-              : ""
-          }
+          ${searchTerm
+        ? `<p><strong>Search Term:</strong> "${searchTerm}"</p>`
+        : ""
+      }
+          ${statusFilter !== "all"
+        ? `<p><strong>Status Filter:</strong> ${statusFilter}</p>`
+        : ""
+      }
+          ${partyFilter !== "all"
+        ? `<p><strong>Party Filter:</strong> ${partyFilter}</p>`
+        : ""
+      }
         </div>
         <table>
           <thead>
@@ -345,8 +304,8 @@ export default function Candidates() {
           </thead>
           <tbody>
             ${filteredCandidates
-              .map(
-                (candidate) => `
+        .map(
+          (candidate) => `
               <tr>
                 <td>${candidate.id}</td>
                 <td>${candidate.name}</td>
@@ -354,15 +313,14 @@ export default function Candidates() {
                 <td>${candidate.position}</td>
                 <td>${candidate.age}</td>
                 <td>${candidate.experience}</td>
-                <td class="status-${candidate.status.toLowerCase()}">${
-                  candidate.status
-                }</td>
+                <td class="status-${candidate.status.toLowerCase()}">${candidate.status
+            }</td>
                 <td>${candidate.votes.toLocaleString()}</td>
                 <td>${format(candidate.registrationDate, "MMM dd, yyyy")}</td>
               </tr>
             `
-              )
-              .join("")}
+        )
+        .join("")}
           </tbody>
         </table>
       </body>
@@ -394,22 +352,20 @@ export default function Candidates() {
       email: `${candidate.name
         .toLowerCase()
         .replace(/\s+/g, ".")}@campaign.com`,
-      phone: `+1 (555) ${Math.floor(Math.random() * 900) + 100}-${
-        Math.floor(Math.random() * 9000) + 1000
-      }`,
-      address: `${Math.floor(Math.random() * 9999) + 1} Main St, ${
-        candidate.party.includes("Democratic")
-          ? "Blue City"
-          : candidate.party.includes("Republican")
+      phone: `+1 (555) ${Math.floor(Math.random() * 900) + 100}-${Math.floor(Math.random() * 9000) + 1000
+        }`,
+      address: `${Math.floor(Math.random() * 9999) + 1} Main St, ${candidate.party.includes("Democratic")
+        ? "Blue City"
+        : candidate.party.includes("Republican")
           ? "Red Town"
           : "Purple Village"
-      }, ST 12345`,
+        }, ST 12345`,
       biography: `${candidate.name} is a dedicated public servant with ${candidate.experience} of experience in politics and community service. Born and raised in the district, they have been a strong advocate for progressive policies and community development. Their commitment to transparency and accountability has earned them widespread support from constituents across party lines.`,
       education: [
         "Bachelor of Arts in Political Science - State University",
         "Master of Public Administration - National University",
         candidate.experience.includes("20") ||
-        candidate.experience.includes("15")
+          candidate.experience.includes("15")
           ? "Juris Doctor - Law School"
           : null,
       ].filter(Boolean),
@@ -501,20 +457,112 @@ export default function Candidates() {
     );
   };
 
-  const getPartyColor = (party) => {
-    switch (party) {
-      case "Democratic Party":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300";
-      case "Republican Party":
-        return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300";
-      case "Independent":
-        return "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300";
-      case "Green Party":
-        return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300";
+  const getRoleColors = (type) => {
+    switch (type) {
+      case "President":
+        return {
+          badge: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
+        }
+      case "Vice President":
+        return {
+          badge: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+        }
+      case "Secretary":
+        return {
+          badge: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+        }
       default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300";
+        return {
+          badge: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200",
+        }
     }
-  };
+  }
+
+  const LoadingSkeleton = () => (
+    <DashboardLayout searchPlaceholder="Search candidates...">
+      {/* Header skeleton */}
+      <div className="flex items-center justify-between">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-4 w-96" />
+        </div>
+        <Skeleton className="h-10 w-32" />
+      </div>
+
+      {/* Table skeleton */}
+      <Card>
+        <CardHeader>
+          <div className="flex flex-col space-y-4 lg:flex-row lg:items-center lg:justify-between lg:space-y-0">
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-32" />
+              <Skeleton className="h-4 w-64" />
+            </div>
+            <div className="flex space-x-2">
+              <Skeleton className="h-9 w-24" />
+              <Skeleton className="h-9 w-24" />
+              <Skeleton className="h-9 w-24" />
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  {Array.from({ length: 9 }).map((_, i) => (
+                    <TableHead key={i}>
+                      <Skeleton className="h-4 w-20" />
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {Array.from({ length: 10 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Skeleton className="h-8 w-8 rounded-full" />
+                        <Skeleton className="h-4 w-32" />
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-6 w-20" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-16" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-8" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-16" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-6 w-16" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-12" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-20" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-8 w-8" />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </DashboardLayout>
+  )
+
+  // Show loading state
+  if (isLoading) {
+    return <LoadingSkeleton />
+  }
 
   return (
     <DashboardLayout
@@ -533,69 +581,6 @@ export default function Candidates() {
           <Plus className="mr-2 h-4 w-4" />
           Add Candidate
         </Button>
-      </div>
-
-      {/* Stats Cards */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total Candidates
-            </CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{candidatesData.length}</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+2</span> from last week
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Active Candidates
-            </CardTitle>
-            <UserCheck className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {candidatesData.filter((c) => c.status === "Active").length}
-            </div>
-            <p className="text-xs text-muted-foreground">Currently running</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Votes</CardTitle>
-            <Vote className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {candidatesData
-                .reduce((sum, c) => sum + c.votes, 0)
-                .toLocaleString()}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Across all candidates
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Parties</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {new Set(candidatesData.map((c) => c.party)).size}
-            </div>
-            <p className="text-xs text-muted-foreground">Different parties</p>
-          </CardContent>
-        </Card>
       </div>
 
       {/* Filters and Table */}
@@ -643,7 +628,7 @@ export default function Candidates() {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <Select value="" onValueChange={() => { }}>
                 <SelectTrigger className="w-full sm:w-32">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
@@ -653,287 +638,34 @@ export default function Candidates() {
                   <SelectItem value="inactive">Inactive</SelectItem>
                 </SelectContent>
               </Select>
-              <Select value={partyFilter} onValueChange={setPartyFilter}>
+              <Select value="" onValueChange={() => { }}>
                 <SelectTrigger className="w-full sm:w-40">
-                  <SelectValue placeholder="Party" />
+                  <SelectValue placeholder="Candidate Role" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Parties</SelectItem>
-                  <SelectItem value="Democratic Party">Democratic</SelectItem>
-                  <SelectItem value="Republican Party">Republican</SelectItem>
-                  <SelectItem value="Independent">Independent</SelectItem>
-                  <SelectItem value="Green Party">Green Party</SelectItem>
+                  <SelectItem value="all">All Roles</SelectItem>
+                  <SelectItem value="president">President</SelectItem>
+                  <SelectItem value="vice_president">Vice President</SelectItem>
+                  <SelectItem value="secretary">Secretary</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
         </CardHeader>
         <CardContent>
-          {/* Advanced Filters */}
-          <div className="mb-4">
-            <div className="flex items-center gap-2 mb-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-              >
-                <Filter className="mr-2 h-4 w-4" />
-                Advanced Filters
-                {hasActiveAdvancedFilters && (
-                  <Badge
-                    variant="secondary"
-                    className="ml-2 h-5 w-5 rounded-full p-0 text-xs"
-                  >
-                    {[
-                      dateRange.from || dateRange.to ? 1 : 0,
-                      voteRange[0] > 0 || voteRange[1] < 20000 ? 1 : 0,
-                      selectedParties.length,
-                      selectedPositions.length,
-                    ].reduce((a, b) => a + b, 0)}
-                  </Badge>
-                )}
-              </Button>
-
-              {hasActiveAdvancedFilters && (
-                <div className="flex flex-wrap items-center gap-2">
-                  {dateRange.from && (
-                    <Badge variant="secondary" className="gap-1 text-xs">
-                      Date: {format(dateRange.from, "MMM dd")}
-                      {dateRange.to && ` - ${format(dateRange.to, "MMM dd")}`}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-4 w-4 p-0 hover:bg-transparent"
-                        onClick={() =>
-                          setDateRange({ from: undefined, to: undefined })
-                        }
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
-                    </Badge>
-                  )}
-                  {(voteRange[0] > 0 || voteRange[1] < 20000) && (
-                    <Badge variant="secondary" className="gap-1 text-xs">
-                      Votes: {voteRange[0].toLocaleString()} -{" "}
-                      {voteRange[1].toLocaleString()}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-4 w-4 p-0 hover:bg-transparent"
-                        onClick={() => setVoteRange([0, 20000])}
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
-                    </Badge>
-                  )}
-                  {selectedParties.map((party) => (
-                    <Badge
-                      key={party}
-                      variant="secondary"
-                      className="gap-1 text-xs"
-                    >
-                      {party}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-4 w-4 p-0 hover:bg-transparent"
-                        onClick={() =>
-                          setSelectedParties((prev) =>
-                            prev.filter((p) => p !== party)
-                          )
-                        }
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
-                    </Badge>
-                  ))}
-                  {selectedPositions.map((position) => (
-                    <Badge
-                      key={position}
-                      variant="secondary"
-                      className="gap-1 text-xs"
-                    >
-                      {position}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-4 w-4 p-0 hover:bg-transparent"
-                        onClick={() =>
-                          setSelectedPositions((prev) =>
-                            prev.filter((p) => p !== position)
-                          )
-                        }
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
-                    </Badge>
-                  ))}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={clearAllFilters}
-                    className="text-muted-foreground hover:text-foreground text-xs"
-                  >
-                    Clear all
-                  </Button>
-                </div>
-              )}
-            </div>
-
-            {showAdvancedFilters && (
-              <Card className="mb-4">
-                <CardContent className="pt-6">
-                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-                    {/* Date Range Filter */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium">
-                        Registration Date Range
-                      </Label>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button
-                            variant="outline"
-                            className="w-full justify-start text-left font-normal"
-                          >
-                            <CalendarIcon className="mr-2 h-4 w-4" />
-                            {dateRange.from ? (
-                              dateRange.to ? (
-                                <>
-                                  {format(dateRange.from, "LLL dd, y")} -{" "}
-                                  {format(dateRange.to, "LLL dd, y")}
-                                </>
-                              ) : (
-                                format(dateRange.from, "LLL dd, y")
-                              )
-                            ) : (
-                              <span>Pick a date range</span>
-                            )}
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar
-                            initialFocus
-                            mode="range"
-                            defaultMonth={dateRange.from}
-                            selected={dateRange}
-                            onSelect={setDateRange}
-                            numberOfMonths={2}
-                          />
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-
-                    {/* Vote Range Filter */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium">
-                        Vote Count Range
-                      </Label>
-                      <div className="px-3">
-                        <Slider
-                          value={voteRange}
-                          onValueChange={setVoteRange}
-                          max={20000}
-                          min={0}
-                          step={500}
-                          className="w-full"
-                        />
-                        <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                          <span>{voteRange[0].toLocaleString()}</span>
-                          <span>{voteRange[1].toLocaleString()}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Multi-select Party Filter */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium">Parties</Label>
-                      <div className="space-y-2 max-h-32 overflow-y-auto">
-                        {uniqueParties.map((party) => (
-                          <div
-                            key={party}
-                            className="flex items-center space-x-2"
-                          >
-                            <Checkbox
-                              id={`party-${party}`}
-                              checked={selectedParties.includes(party)}
-                              onCheckedChange={(checked) => {
-                                if (checked) {
-                                  setSelectedParties((prev) => [
-                                    ...prev,
-                                    party,
-                                  ]);
-                                } else {
-                                  setSelectedParties((prev) =>
-                                    prev.filter((p) => p !== party)
-                                  );
-                                }
-                              }}
-                            />
-                            <Label
-                              htmlFor={`party-${party}`}
-                              className="text-sm font-normal cursor-pointer"
-                            >
-                              {party}
-                            </Label>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Multi-select Position Filter */}
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium">Positions</Label>
-                      <div className="space-y-2 max-h-32 overflow-y-auto">
-                        {uniquePositions.map((position) => (
-                          <div
-                            key={position}
-                            className="flex items-center space-x-2"
-                          >
-                            <Checkbox
-                              id={`position-${position}`}
-                              checked={selectedPositions.includes(position)}
-                              onCheckedChange={(checked) => {
-                                if (checked) {
-                                  setSelectedPositions((prev) => [
-                                    ...prev,
-                                    position,
-                                  ]);
-                                } else {
-                                  setSelectedPositions((prev) =>
-                                    prev.filter((p) => p !== position)
-                                  );
-                                }
-                              }}
-                            />
-                            <Label
-                              htmlFor={`position-${position}`}
-                              className="text-sm font-normal cursor-pointer"
-                            >
-                              {position}
-                            </Label>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
 
           <div className="rounded-md border overflow-x-auto">
             <Table className="min-w-full">
               <TableHeader>
                 <TableRow>
+                  <TableHead className="min-w-[80px]">ID</TableHead>
                   <TableHead className="min-w-[200px]">Candidate</TableHead>
-                  <TableHead className="min-w-[120px]">Party</TableHead>
-                  <TableHead className="min-w-[100px]">Position</TableHead>
-                  <TableHead className="min-w-[60px]">Age</TableHead>
-                  <TableHead className="min-w-[100px]">Experience</TableHead>
-                  <TableHead className="min-w-[80px]">Status</TableHead>
+                  <TableHead className="min-w-[120px]">Position Role</TableHead>
+                  <TableHead className="min-w-[100px]">Slogan</TableHead>
                   <TableHead className="text-right min-w-[80px]">
                     Votes
                   </TableHead>
+                  <TableHead className="min-w-[80px]">Status</TableHead>
                   <TableHead className="min-w-[100px]">Registered</TableHead>
                   <TableHead className="w-[70px] min-w-[70px]">
                     Actions
@@ -941,15 +673,13 @@ export default function Candidates() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {currentCandidates.map((candidate) => (
+                {candidates.map((candidate) => (
                   <TableRow key={candidate.id}>
+                    <TableCell className="font-medium">{candidate.id}</TableCell>
                     <TableCell className="min-w-[200px]">
                       <div className="flex items-center gap-3">
                         <Avatar className="h-8 w-8 flex-shrink-0">
-                          <AvatarImage
-                            src={candidate.avatar || "/placeholder.svg"}
-                            alt={candidate.name}
-                          />
+                          <AvatarImage src={candidate.photo} alt={candidate.name} />
                           <AvatarFallback>
                             {candidate.name
                               .split(" ")
@@ -967,30 +697,24 @@ export default function Candidates() {
                     <TableCell className="min-w-[120px]">
                       <Badge
                         variant="outline"
-                        className={`${getPartyColor(
-                          candidate.party
-                        )} text-xs whitespace-nowrap`}
+                        className={`${getRoleColors(
+                          candidate.role_display
+                        ).badge} text-xs whitespace-nowrap`}
                       >
-                        {candidate.party}
+                        {candidate.role_display}
                       </Badge>
                     </TableCell>
                     <TableCell className="min-w-[100px]">
-                      {candidate.position}
-                    </TableCell>
-                    <TableCell className="min-w-[60px]">
-                      {candidate.age}
-                    </TableCell>
-                    <TableCell className="min-w-[100px]">
-                      {candidate.experience}
-                    </TableCell>
-                    <TableCell className="min-w-[80px]">
-                      {getStatusBadge(candidate.status)}
+                      {candidate.campaign_slogan}
                     </TableCell>
                     <TableCell className="text-right font-medium min-w-[80px]">
                       {candidate.votes.toLocaleString()}
                     </TableCell>
+                    <TableCell className="min-w-[80px]">
+                      {getStatusBadge(candidate.is_active ? "Active" : "Inactive")}
+                    </TableCell>
                     <TableCell className="text-sm text-muted-foreground min-w-[100px]">
-                      {format(candidate.registrationDate, "MMM dd, yyyy")}
+                      {format(candidate.created_at, "MMM dd, yyyy")}
                     </TableCell>
                     <TableCell className="min-w-[70px]">
                       <DropdownMenu>
