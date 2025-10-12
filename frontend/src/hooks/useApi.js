@@ -3,9 +3,19 @@ import useAxios from './useAxios';
 const useApi = () => {
   const axios = useAxios();
 
-  const fetchCandidates = async (page = 1) => {
+  const fetchCandidates = async (page = 1, filters = {}) => {
     try {
-      const res = await axios.get(`/api/candidates/?page=${page}`);
+      const params = new URLSearchParams({ page });
+      if (filters.is_active !== undefined) {
+        params.append('is_active', filters.is_active);
+      }
+      if (filters.search) {
+        params.append('search', filters.search);
+      }
+      if (filters.role) {
+        params.append('role', filters.role);
+      }
+      const res = await axios.get(`/api/candidates/?${params.toString()}`);
       return res.data;
     } catch (error) {
       console.error('Failed to fetch candidates:', error);
