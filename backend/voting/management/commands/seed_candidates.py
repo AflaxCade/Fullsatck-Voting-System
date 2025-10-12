@@ -39,10 +39,13 @@ class Command(BaseCommand):
 
         # Create candidates
         for slogan in salected_slogans:
-            Candidate.objects.create(
-                name=faker.name(),
-                role=random.choice(roles),
-                campaign_slogan=slogan,
-            )
+                Candidate.objects.create(
+                    name=faker.name(),
+                    role=random.choice(roles),
+                    campaign_slogan=slogan,
+                    email=faker.email(),
+                    phone=faker.phone_number(),
+                    address=faker.address(),
+                )
 
         self.stdout.write(self.style.SUCCESS(f'Successfully created {total} fake candidates'))
