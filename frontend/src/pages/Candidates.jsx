@@ -47,7 +47,6 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton"
 import DashboardLayout from "@/components/DashboardLayout";
-import { candidatesData } from "../data/dummy";
 import CandidateDetailsModal from "../components/CandidateDetailsModal";
 import AddCandidateModal from "../components/AddCandidateModal";
 import EditCandidateModal from "../components/EditCandidateModal";
@@ -91,6 +90,9 @@ export default function Candidates() {
         } else if (statusFilter === 'inactive') {
           filters.is_active = false;
         }
+        if (searchTerm) {
+          filters.search = searchTerm;
+        }
         const data = await fetchCandidates(currentPage, filters);
         setCandidates(data.results);
         setTotalCandidates(data.count);
@@ -101,36 +103,7 @@ export default function Candidates() {
       }
     }
     getCandidates();
-  }, [currentPage, statusFilter]);
-
-  // Advanced filter states
-  const [dateRange, setDateRange] = useState({
-    from: undefined,
-    to: undefined,
-  });
-  const [voteRange, setVoteRange] = useState([0, 20000]);
-  const [selectedParties, setSelectedParties] = useState([]);
-  const [selectedPositions, setSelectedPositions] = useState([]);
-
-
-  // Filter candidates based on search and filters
-  const filteredCandidates = candidatesData.filter((candidate) => {
-    const matchesSearch =
-      candidate.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      candidate.party.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      candidate.position.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus =
-      statusFilter === "all" ||
-      candidate.status.toLowerCase() === statusFilter.toLowerCase();
-    const matchesParty =
-      partyFilter === "all" || candidate.party === partyFilter;
-
-    return (
-      matchesSearch &&
-      matchesStatus &&
-      matchesParty
-    );
-  });
+  }, [currentPage, statusFilter, searchTerm]);
 
   // Pagination logic
   const totalPages = Math.ceil(totalCandidates / itemsPerPage);
@@ -142,27 +115,23 @@ export default function Candidates() {
     const headers = [
       "ID",
       "Name",
-      "Party",
-      "Position",
-      "Age",
-      "Experience",
-      "Status",
+      "Position Role",
+      "Slogan",
       "Votes",
-      "Registration Date",
+      "Status",
+      "Registered",
     ];
     const csvContent = [
       headers.join(","),
-      ...filteredCandidates.map((candidate) =>
+      ...candidates.map((candidate) =>
         [
           candidate.id,
           `"${candidate.name}"`,
-          `"${candidate.party}"`,
-          `"${candidate.position}"`,
-          candidate.age,
-          `"${candidate.experience}"`,
-          candidate.status,
+          `"${candidate.role_display}"`,
+          `"${candidate.campaign_slogan}"`,
           candidate.votes,
-          `"${format(candidate.registrationDate, "yyyy-MM-dd")}"`,
+          candidate.is_active ? "Active" : "Inactive",
+          `"${format(new Date(candidate.created_at), "yyyy-MM-dd")}"`,
         ].join(",")
       ),
     ].join("\n");
@@ -184,20 +153,12 @@ export default function Candidates() {
   const exportToJSON = () => {
     const exportData = {
       exportDate: new Date().toISOString(),
-      totalRecords: filteredCandidates.length,
+      totalRecords: candidates.length,
       filters: {
         searchTerm,
         statusFilter,
-        partyFilter,
-        dateRange,
-        voteRange,
-        selectedParties,
-        selectedPositions,
       },
-      data: filteredCandidates.map((candidate) => ({
-        ...candidate,
-        registrationDate: candidate.registrationDate.toISOString(),
-      })),
+      data: candidates,
     };
 
     const blob = new Blob([JSON.stringify(exportData, null, 2)], {
@@ -217,31 +178,26 @@ export default function Candidates() {
   };
 
   const exportToExcel = () => {
-    // Create Excel-compatible CSV with UTF-8 BOM
     const headers = [
       "ID",
       "Name",
-      "Party",
-      "Position",
-      "Age",
-      "Experience",
-      "Status",
+      "Position Role",
+      "Slogan",
       "Votes",
-      "Registration Date",
+      "Status",
+      "Registered",
     ];
     const csvContent = [
       headers.join("\t"),
-      ...filteredCandidates.map((candidate) =>
+      ...candidates.map((candidate) =>
         [
           candidate.id,
           candidate.name,
-          candidate.party,
-          candidate.position,
-          candidate.age,
-          candidate.experience,
-          candidate.status,
+          candidate.role_display,
+          candidate.campaign_slogan,
           candidate.votes,
-          format(candidate.registrationDate, "yyyy-MM-dd"),
+          candidate.is_active ? "Active" : "Inactive",
+          format(new Date(candidate.created_at), "yyyy-MM-dd"),
         ].join("\t")
       ),
     ].join("\n");
@@ -286,7 +242,7 @@ export default function Candidates() {
         <h1>VoteApp - Candidates Report</h1>
         <div class="meta">
           <p><strong>Generated:</strong> ${format(new Date(), "PPP 'at' p")}</p>
-          <p><strong>Total Records:</strong> ${filteredCandidates.length}</p>
+          <p><strong>Total Records:</strong> ${candidates.length}</p>
           ${searchTerm
         ? `<p><strong>Search Term:</strong> "${searchTerm}"</p>`
         : ""
@@ -295,40 +251,32 @@ export default function Candidates() {
         ? `<p><strong>Status Filter:</strong> ${statusFilter}</p>`
         : ""
       }
-          ${partyFilter !== "all"
-        ? `<p><strong>Party Filter:</strong> ${partyFilter}</p>`
-        : ""
-      }
         </div>
         <table>
           <thead>
             <tr>
               <th>ID</th>
               <th>Name</th>
-              <th>Party</th>
-              <th>Position</th>
-              <th>Age</th>
-              <th>Experience</th>
-              <th>Status</th>
+              <th>Position Role</th>
+              <th>Slogan</th>
               <th>Votes</th>
-              <th>Registration Date</th>
+              <th>Status</th>
+              <th>Registered</th>
             </tr>
           </thead>
           <tbody>
-            ${filteredCandidates
+            ${candidates
         .map(
           (candidate) => `
               <tr>
                 <td>${candidate.id}</td>
                 <td>${candidate.name}</td>
-                <td>${candidate.party}</td>
-                <td>${candidate.position}</td>
-                <td>${candidate.age}</td>
-                <td>${candidate.experience}</td>
-                <td class="status-${candidate.status.toLowerCase()}">${candidate.status
-            }</td>
+                <td>${candidate.role_display}</td>
+                <td>${candidate.campaign_slogan}</td>
                 <td>${candidate.votes.toLocaleString()}</td>
-                <td>${format(candidate.registrationDate, "MMM dd, yyyy")}</td>
+                <td class="status-${(candidate.is_active ? "active" : "inactive")}">${(candidate.is_active ? "Active" : "Inactive")
+            }</td>
+                <td>${format(new Date(candidate.created_at), "MMM dd, yyyy")}</td>
               </tr>
             `
         )
@@ -615,7 +563,7 @@ export default function Candidates() {
                     className="w-full sm:w-auto"
                   >
                     <Download className="mr-2 h-4 w-4" />
-                    Export ({filteredCandidates.length})
+                    Export ({candidates.length})
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
