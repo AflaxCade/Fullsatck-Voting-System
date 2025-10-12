@@ -1,49 +1,18 @@
 import { useState, useEffect } from "react";
-import {
-  Plus,
-  MoreHorizontal,
-  Edit,
-  Trash2,
-  Eye,
-  Download,
-  FileText,
-  FileSpreadsheet,
-  FileJson,
-  File,
+import { Plus, MoreHorizontal, Edit, Trash2, Eye,
+  Download, FileText, FileSpreadsheet, FileJson, File
 } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton"
 import DashboardLayout from "@/components/DashboardLayout";
@@ -63,7 +32,7 @@ export default function Candidates() {
   const [isLoading, setIsLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [partyFilter, setPartyFilter] = useState("all");
+  const [roleFilter, setRoleFilter] = useState("all");
   const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -80,6 +49,11 @@ export default function Candidates() {
     setCurrentPage(1);
   };
 
+  const handleRoleChange = (value) => {
+    setRoleFilter(value);
+    setCurrentPage(1);
+  };
+
   useEffect(() => {
     const getCandidates = async () => {
       setIsLoading(true)
@@ -93,6 +67,9 @@ export default function Candidates() {
         if (searchTerm) {
           filters.search = searchTerm;
         }
+        if (roleFilter !== 'all') {
+          filters.role = roleFilter;
+        }
         const data = await fetchCandidates(currentPage, filters);
         setCandidates(data.results);
         setTotalCandidates(data.count);
@@ -103,7 +80,7 @@ export default function Candidates() {
       }
     }
     getCandidates();
-  }, [currentPage, statusFilter, searchTerm]);
+  }, [currentPage, statusFilter, searchTerm, roleFilter]);
 
   // Pagination logic
   const totalPages = Math.ceil(totalCandidates / itemsPerPage);
@@ -598,7 +575,7 @@ export default function Candidates() {
                   <SelectItem value="inactive">Inactive</SelectItem>
                 </SelectContent>
               </Select>
-              <Select value="" onValueChange={() => { }}>
+              <Select value={roleFilter} onValueChange={handleRoleChange}>
                 <SelectTrigger className="w-full sm:w-40">
                   <SelectValue placeholder="Candidate Role" />
                 </SelectTrigger>
