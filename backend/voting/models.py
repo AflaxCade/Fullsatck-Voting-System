@@ -53,6 +53,9 @@ class Candidate(models.Model):
     )
     name = models.CharField(max_length=100)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+    email = models.EmailField(unique=True, blank=True, null=True)
+    phone = models.CharField(max_length=20, blank=True, null=True)
+    address = models.CharField(max_length=255, blank=True, null=True)
     campaign_slogan = models.CharField(max_length=200)
     photo = models.ImageField(
         upload_to="candidate_photos/",
