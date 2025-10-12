@@ -22,6 +22,7 @@ import EditCandidateModal from "../components/EditCandidateModal";
 import DeleteCandidateDialog from "../components/DeleteCandidateDialog";
 import Pagination from "../components/Pagination";
 import useApi from "../hooks/useApi";
+import useMeta from "../hooks/useMeta";
 import useDebounce from '../hooks/useDebounce';
 
 
@@ -45,6 +46,10 @@ export default function Candidates() {
   const [isDeleting, setIsDeleting] = useState(false);
   const { fetchCandidates } = useApi();
 
+   useMeta({
+     title: "Candidates",
+     description: "Manage candidates for the election",
+   });
 
   const handleStatusChange = (value) => {
     setStatusFilter(value);
