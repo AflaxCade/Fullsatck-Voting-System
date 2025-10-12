@@ -22,6 +22,7 @@ import EditCandidateModal from "../components/EditCandidateModal";
 import DeleteCandidateDialog from "../components/DeleteCandidateDialog";
 import Pagination from "../components/Pagination";
 import useApi from "../hooks/useApi";
+import useDebounce from '../hooks/useDebounce';
 
 
 export default function Candidates() {
@@ -31,6 +32,7 @@ export default function Candidates() {
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [isLoading, setIsLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearchTerm = useDebounce(searchTerm, 1000);
   const [statusFilter, setStatusFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
   const [selectedCandidate, setSelectedCandidate] = useState(null);
@@ -64,8 +66,8 @@ export default function Candidates() {
         } else if (statusFilter === 'inactive') {
           filters.is_active = false;
         }
-        if (searchTerm) {
-          filters.search = searchTerm;
+        if (debouncedSearchTerm) {
+          filters.search = debouncedSearchTerm;
         }
         if (roleFilter !== 'all') {
           filters.role = roleFilter;
@@ -80,7 +82,7 @@ export default function Candidates() {
       }
     }
     getCandidates();
-  }, [currentPage, statusFilter, searchTerm, roleFilter]);
+  }, [currentPage, statusFilter, debouncedSearchTerm, roleFilter]);
 
   // Pagination logic
   const totalPages = Math.ceil(totalCandidates / itemsPerPage);
