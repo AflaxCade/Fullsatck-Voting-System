@@ -585,7 +585,7 @@ export default function Candidates() {
                   <TableHead className="min-w-[80px]">ID</TableHead>
                   <TableHead className="min-w-[200px]">Candidate</TableHead>
                   <TableHead className="min-w-[120px]">Position Role</TableHead>
-                  <TableHead className="min-w-[100px]">Slogan</TableHead>
+                  <TableHead className="min-w-[100px]">Email</TableHead>
                   <TableHead className="text-right min-w-[80px]">
                     Votes
                   </TableHead>
@@ -629,7 +629,7 @@ export default function Candidates() {
                       </Badge>
                     </TableCell>
                     <TableCell className="min-w-[100px]">
-                      {candidate.campaign_slogan}
+                      {candidate.email}
                     </TableCell>
                     <TableCell className="text-right font-medium min-w-[80px]">
                       {candidate.votes.toLocaleString()}
