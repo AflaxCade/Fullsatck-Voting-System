@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect } from "react";
 import { AlertTriangle } from "lucide-react";
 import {
@@ -55,20 +53,26 @@ export default function DeleteCandidateDialog({
     onConfirm(candidate);
   };
 
-  const getPartyColor = (party) => {
-    switch (party) {
-      case "Democratic Party":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300";
-      case "Republican Party":
-        return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300";
-      case "Independent":
-        return "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300";
-      case "Green Party":
-        return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300";
+  const getRoleColors = (type) => {
+    switch (type) {
+      case "President":
+        return {
+          badge: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
+        }
+      case "Vice President":
+        return {
+          badge: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+        }
+      case "Secretary":
+        return {
+          badge: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+        }
       default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300";
+        return {
+          badge: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200",
+        }
     }
-  };
+  }
 
   return (
     <AlertDialog open={isOpen} onOpenChange={handleClose}>
@@ -94,7 +98,7 @@ export default function DeleteCandidateDialog({
             <div className="flex items-center gap-3">
               <Avatar className="h-12 w-12">
                 <AvatarImage
-                  src={candidate.avatar || "/placeholder.svg"}
+                  src={candidate.photo || "/placeholder.svg"}
                   alt={candidate.name}
                 />
                 <AvatarFallback>
@@ -107,26 +111,24 @@ export default function DeleteCandidateDialog({
               <div className="flex-1">
                 <h3 className="font-semibold">{candidate.name}</h3>
                 <p className="text-sm text-muted-foreground">
-                  Running for {candidate.position} • Age {candidate.age}
+                  Running for {candidate.role_display}
                 </p>
                 <div className="flex gap-2 mt-2">
                   <Badge
                     variant="outline"
-                    className={`text-xs ${getPartyColor(candidate.party)}`}
+                    className={`text-xs ${getRoleColors(
+                      candidate.role_display
+                    ).badge}`}
                   >
-                    {candidate.party}
+                    {candidate.role_display}
                   </Badge>
                   <Badge
-                    variant={
-                      candidate.status === "Active" ? "default" : "secondary"
-                    }
-                    className={`text-xs ${
-                      candidate.status === "Active"
-                        ? "bg-green-100 text-green-800"
-                        : "bg-gray-100 text-gray-800"
-                    }`}
+                    className={`text-xs ${candidate.is_active
+                      ? "bg-green-100 text-green-800"
+                      : "bg-gray-100 text-gray-800"
+                      }`}
                   >
-                    {candidate.status}
+                    {candidate.is_active ? "Active" : "Inactive"}
                   </Badge>
                 </div>
               </div>
@@ -174,7 +176,17 @@ export default function DeleteCandidateDialog({
             disabled={isDeleting}
             className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
           >
-            {isDeleting ? "Deleting..." : "Delete Candidate"}
+            {isDeleting ? (
+              <>
+                <svg className="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V4a4 4 0 00-4 4H4z"></path>
+                </svg>
+                Deleting Candidate...
+              </>
+            ) : (
+              "Delete Candidate"
+            )}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

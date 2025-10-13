@@ -1,18 +1,25 @@
 import { useState, useEffect } from "react";
-import { Plus, MoreHorizontal, Edit, Trash2, Eye,
+import {
+  Plus, MoreHorizontal, Edit, Trash2, Eye,
   Download, FileText, FileSpreadsheet, FileJson, File
 } from "lucide-react";
 import { format } from "date-fns";
+import { toast } from "sonner";
+import axios from "axios";
+import { getValidAccessToken } from "../utils/tokenHelper";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton"
 import DashboardLayout from "@/components/DashboardLayout";
@@ -46,11 +53,12 @@ export default function Candidates() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [refetchTrigger, setRefetchTrigger] = useState(0);
   const { fetchCandidates } = useApi();
+  const apiUrl = import.meta.env.VITE_API_BASE_URL;
 
-   useMeta({
-     title: "Candidates",
-     description: "Manage candidates for the election",
-   });
+  useMeta({
+    title: "Candidates",
+    description: "Manage candidates for the election",
+  });
 
   const handleCandidateAdded = () => {
     setRefetchTrigger((prev) => prev + 1);
@@ -379,14 +387,41 @@ export default function Candidates() {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleConfirmDelete = async (candidate) => {
+  const handleConfirmDelete = async () => {
+    if (!deletingCandidate) return;
+
     setIsDeleting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    console.log("Candidate deleted:", candidate);
-    alert(`${candidate.name} has been deleted successfully!`);
-    setIsDeleting(false);
-    setIsDeleteDialogOpen(false);
-    setDeletingCandidate(null);
+
+    try {
+      const tokens = await getValidAccessToken();
+      if (!tokens?.access) {
+        toast.error("Authentication error. Please log in again.");
+        setIsDeleting(false);
+        return;
+      }
+
+      await axios.delete(`${apiUrl}/api/candidates/${deletingCandidate.id}/`, {
+        headers: {
+          Authorization: `JWT ${tokens.access}`,
+        },
+      });
+
+      toast.success(`Candidate "${deletingCandidate.name}" deleted successfully.`);
+      setRefetchTrigger((prev) => prev + 1);
+    } catch (error) {
+      console.error("Error deleting candidate:", error);
+      toast.error(
+        typeof error.response?.data === "string"
+          ? error.response.data
+          : error.response?.data?.detail ||
+          Object.values(error.response?.data)?.[0]?.[0] ||
+          "Failed to delete candidate. Please try again."
+      );
+    } finally {
+      setIsDeleting(false);
+      setIsDeleteDialogOpen(false);
+      setDeletingCandidate(null);
+    }
   };
 
   const getStatusBadge = (status) => {
