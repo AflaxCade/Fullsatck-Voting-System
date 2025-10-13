@@ -304,68 +304,7 @@ export default function Candidates() {
   };
 
   const handleViewDetails = (candidate) => {
-    // Enhance candidate data with additional details for the modal
-    const enhancedCandidate = {
-      ...candidate,
-      email: `${candidate.name
-        .toLowerCase()
-        .replace(/\s+/g, ".")}@campaign.com`,
-      phone: `+1 (555) ${Math.floor(Math.random() * 900) + 100}-${Math.floor(Math.random() * 9000) + 1000
-        }`,
-      address: `${Math.floor(Math.random() * 9999) + 1} Main St, ${candidate.party.includes("Democratic")
-        ? "Blue City"
-        : candidate.party.includes("Republican")
-          ? "Red Town"
-          : "Purple Village"
-        }, ST 12345`,
-      biography: `${candidate.name} is a dedicated public servant with ${candidate.experience} of experience in politics and community service. Born and raised in the district, they have been a strong advocate for progressive policies and community development. Their commitment to transparency and accountability has earned them widespread support from constituents across party lines.`,
-      education: [
-        "Bachelor of Arts in Political Science - State University",
-        "Master of Public Administration - National University",
-        candidate.experience.includes("20") ||
-          candidate.experience.includes("15")
-          ? "Juris Doctor - Law School"
-          : null,
-      ].filter(Boolean),
-      achievements: [
-        "Led successful campaign for education funding increase",
-        "Authored landmark environmental protection legislation",
-        "Established community outreach programs",
-        "Received 'Public Servant of the Year' award",
-      ],
-      platform: [
-        "Strengthen public education and increase teacher pay",
-        "Expand access to affordable healthcare",
-        "Promote sustainable economic development",
-        "Improve infrastructure and transportation",
-        "Support small businesses and entrepreneurship",
-      ],
-      campaignGoals: [
-        "Increase voter turnout by 25%",
-        "Raise $500,000 for campaign activities",
-        "Host 50 community town halls",
-        "Build coalition of diverse supporters",
-      ],
-      endorsements: [
-        "Teachers Union Local 123",
-        "Environmental Action Group",
-        "Small Business Association",
-        "Veterans Affairs Committee",
-      ],
-      socialMedia: {
-        website: `https://${candidate.name
-          .toLowerCase()
-          .replace(/\s+/g, "")}.com`,
-        twitter: `https://twitter.com/${candidate.name
-          .toLowerCase()
-          .replace(/\s+/g, "")}`,
-        facebook: `https://facebook.com/${candidate.name
-          .toLowerCase()
-          .replace(/\s+/g, "")}`,
-      },
-    };
-
-    setSelectedCandidate(enhancedCandidate);
+    setSelectedCandidate(candidate);
     setIsDetailsModalOpen(true);
   };
 
