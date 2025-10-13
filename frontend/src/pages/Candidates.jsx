@@ -314,11 +314,9 @@ export default function Candidates() {
   };
 
   const handleSaveCandidate = (updatedCandidate) => {
-    // In a real app, this would make an API call to update the candidate
-    console.log("Candidate updated:", updatedCandidate);
-    alert(`${updatedCandidate.name} has been updated successfully!`);
     setIsEditModalOpen(false);
     setEditingCandidate(null);
+    setRefetchTrigger((prev) => prev + 1); // Trigger a refetch
   };
 
   const handleDeleteCandidate = (candidate) => {
