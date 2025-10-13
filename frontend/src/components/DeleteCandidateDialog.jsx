@@ -49,7 +49,8 @@ export default function DeleteCandidateDialog({
     onClose();
   };
 
-  const handleConfirm = () => {
+  const handleConfirm = (e) => {
+    e.preventDefault();
     onConfirm(candidate);
   };
 
