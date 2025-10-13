@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { getValidAccessToken } from "../utils/tokenHelper";
 import axios from "axios";
 
-export default function AddCandidateModal({ isOpen, onClose }) {
+export default function AddCandidateModal({ isOpen, onClose, onCandidateAdded }) {
   const apiUrl = import.meta.env.VITE_API_BASE_URL;
   const [formData, setFormData] = useState({
     name: "",
@@ -78,6 +78,9 @@ export default function AddCandidateModal({ isOpen, onClose }) {
 
       toast.success("Candidate added successfully!");
       resetForm();
+      if (onCandidateAdded) {
+        onCandidateAdded();
+      }
       onClose();
     } catch (error) {
       console.error("Error adding candidate:", error);

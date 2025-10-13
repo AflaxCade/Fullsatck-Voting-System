@@ -44,12 +44,18 @@ export default function Candidates() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deletingCandidate, setDeletingCandidate] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [refetchTrigger, setRefetchTrigger] = useState(0);
   const { fetchCandidates } = useApi();
 
    useMeta({
      title: "Candidates",
      description: "Manage candidates for the election",
    });
+
+  const handleCandidateAdded = () => {
+    setRefetchTrigger((prev) => prev + 1);
+    setCurrentPage(1);
+  };
 
   const handleStatusChange = (value) => {
     setStatusFilter(value);
@@ -87,7 +93,7 @@ export default function Candidates() {
       }
     }
     getCandidates();
-  }, [currentPage, statusFilter, debouncedSearchTerm, roleFilter]);
+  }, [currentPage, statusFilter, debouncedSearchTerm, roleFilter, refetchTrigger]);
 
   // Pagination logic
   const totalPages = Math.ceil(totalCandidates / itemsPerPage);
@@ -728,6 +734,7 @@ export default function Candidates() {
       <AddCandidateModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
+        onCandidateAdded={handleCandidateAdded}
       />
       <EditCandidateModal
         candidate={editingCandidate}
