@@ -210,8 +210,8 @@ class VoteViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         if user.is_staff:
-            return Vote.objects.select_related("candidate", "election")
-        return Vote.objects.filter(voter=user).select_related("candidate", "election")
+            return Vote.objects.select_related("candidate", "election", "voter", "voter__profile")
+        return Vote.objects.filter(voter=user).select_related("candidate", "election", "voter", "voter__profile")
 
     def get_serializer_class(self):
         if self.request.method == "POST":
