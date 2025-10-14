@@ -190,12 +190,22 @@ class SimpleElectionSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "election_type",
+            "start_date",
         ]
+
+
+class SimpleVoterSerializer(serializers.ModelSerializer):
+    photo = serializers.ImageField(source="profile.profile_picture", read_only=True)
+
+    class Meta:
+        model = User
+        fields = ["id", "first_name", "last_name", "email", "photo"]
 
 
 class VoteSerializer(serializers.ModelSerializer):
     candidate = SimpleCandidateSerializer(read_only=True)
     election = SimpleElectionSerializer(read_only=True)
+    voter = SimpleVoterSerializer(read_only=True)
 
     class Meta:
         model = Vote
