@@ -1,7 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
-  Vote,
-  MapPin,
   Eye,
   CheckCircle,
   XCircle,
@@ -35,20 +33,44 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton"
 import DashboardLayout from "@/components/DashboardLayout";
 import VoteDetailsModal from "@/components/VoteDetailsModal";
 import ExportVotesDropdown from "../components/ExportVotesDropdown";
 import Pagination from "../components/Pagination";
 import { votesData } from "../data/dummy";
+import useApi from "../hooks/useApi";
 
 function Votes() {
+  const [votes, setVotes] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [totalVotes, setTotalVotes] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [electionFilter, setElectionFilter] = useState("all");
   const [selectedVote, setSelectedVote] = useState(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true)
+  const { fetchVotes } = useApi();
+
+
+  useEffect(() => {
+    const getVotes = async () => {
+      setIsLoading(true);
+      try {
+        const data = await fetchVotes(currentPage);
+        setVotes(data.results);
+        setTotalVotes(data.count);
+      } catch (error) {
+        console.error("Error fetching votes:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    getVotes();
+  }, [currentPage]);
 
   // Get unique elections for filter
   const uniqueElections = Array.from(
@@ -72,10 +94,9 @@ function Votes() {
   });
 
   // Pagination
-  const totalPages = Math.ceil(filteredVotes.length / itemsPerPage);
+  const totalPages = Math.ceil(totalVotes / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentVotes = filteredVotes.slice(startIndex, endIndex);
+
 
   // View vote details
   const handleViewVote = (vote) => {
@@ -118,20 +139,110 @@ function Votes() {
     }
   };
 
-  const getPartyColor = (party) => {
-    switch (party) {
-      case "Democratic Party":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300";
-      case "Republican Party":
-        return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300";
-      case "Independent":
-        return "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300";
-      case "Green Party":
-        return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300";
+  const getRoleColors = (type) => {
+    switch (type) {
+      case "President":
+        return {
+          badge: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
+        }
+      case "Vice President":
+        return {
+          badge: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+        }
+      case "Secretary":
+        return {
+          badge: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+        }
       default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300";
+        return {
+          badge: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200",
+        }
     }
-  };
+  }
+
+  const LoadingSkeleton = () => (
+    <DashboardLayout searchPlaceholder="Search votes...">
+      {/* Header skeleton */}
+      <div className="flex items-center justify-between">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-4 w-96" />
+        </div>
+        <Skeleton className="h-10 w-32" />
+      </div>
+
+      {/* Table skeleton */}
+      <Card>
+        <CardHeader>
+          <div className="flex flex-col space-y-4 lg:flex-row lg:items-center lg:justify-between lg:space-y-0">
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-32" />
+              <Skeleton className="h-4 w-64" />
+            </div>
+            <div className="flex space-x-2">
+              <Skeleton className="h-9 w-48" />
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  {Array.from({ length: 9 }).map((_, i) => (
+                    <TableHead key={i}>
+                      <Skeleton className="h-4 w-20" />
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {Array.from({ length: 10 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Skeleton className="h-8 w-8 rounded-full" />
+                        <Skeleton className="h-4 w-32" />
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-6 w-20" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-16" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-8" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-16" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-6 w-16" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-12" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-20" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-8 w-8" />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </DashboardLayout>
+  )
+
+  // Show loading state
+  if (isLoading) {
+    return <LoadingSkeleton />
+  }
 
   return (
     <DashboardLayout
@@ -149,76 +260,6 @@ function Votes() {
         <ExportVotesDropdown votes={filteredVotes} />
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Votes</CardTitle>
-            <Vote className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {votesData.length.toLocaleString()}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+234</span> in last 24h
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Verified Votes
-            </CardTitle>
-            <CheckCircle className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {votesData.filter((v) => v.status === "Verified").length}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {(
-                (votesData.filter((v) => v.status === "Verified").length /
-                  votesData.length) *
-                100
-              ).toFixed(1)}
-              % of total
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Pending Review
-            </CardTitle>
-            <Clock className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {votesData.filter((v) => v.status === "Pending").length}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Awaiting verification
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Flagged Votes</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {votesData.filter((v) => v.status === "Flagged").length}
-            </div>
-            <p className="text-xs text-muted-foreground">Require attention</p>
-          </CardContent>
-        </Card>
-      </div>
-
       {/* Votes Table */}
       <Card>
         <CardHeader>
@@ -230,18 +271,6 @@ function Votes() {
               </CardDescription>
             </div>
             <div className="flex flex-col space-y-2 sm:flex-row sm:items-center sm:space-y-0 sm:space-x-2">
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-32">
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="verified">Verified</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="flagged">Flagged</SelectItem>
-                  <SelectItem value="rejected">Rejected</SelectItem>
-                </SelectContent>
-              </Select>
               <Select value={electionFilter} onValueChange={setElectionFilter}>
                 <SelectTrigger className="w-full sm:w-48">
                   <SelectValue placeholder="Election" />
@@ -263,79 +292,75 @@ function Votes() {
             <Table className="min-w-full">
               <TableHeader>
                 <TableRow>
+                  <TableHead className="min-w-[80px]">ID</TableHead>
                   <TableHead className="min-w-[200px]">Voter</TableHead>
                   <TableHead className="min-w-[180px]">Election</TableHead>
                   <TableHead className="min-w-[180px]">
                     Candidate Voted
                   </TableHead>
                   <TableHead className="min-w-[120px]">Vote Time</TableHead>
-                  <TableHead className="min-w-[120px]">Location</TableHead>
                   <TableHead className="min-w-[100px]">Status</TableHead>
                   <TableHead className="min-w-[120px]">Device</TableHead>
                   <TableHead className="w-[70px]">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {currentVotes.map((vote) => (
+                {votes.map((vote) => (
                   <TableRow key={vote.id}>
+                    <TableCell className="font-medium">{vote.id}</TableCell>
                     <TableCell className="min-w-[200px]">
                       <div className="flex items-center gap-3">
                         <Avatar className="h-8 w-8">
                           <AvatarImage
-                            src="/placeholder.svg"
-                            alt={vote.voterName}
+                            src={vote.voter.photo}
+                            alt={vote.voter.first_name + " " + vote.voter.last_name}
                           />
                           <AvatarFallback>
-                            {vote.voterName
+                            {vote.voter.first_name + " " + vote.voter.last_name
                               .split(" ")
                               .map((n) => n[0])
                               .join("")}
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <div className="font-medium">{vote.voterName}</div>
+                          <div className="font-medium">{vote.voter.first_name + " " + vote.voter.last_name}</div>
                           <div className="text-sm text-muted-foreground">
-                            {vote.voterId}
+                            {vote.voter.id}
                           </div>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell className="min-w-[180px]">
-                      <div className="font-medium">{vote.electionTitle}</div>
+                      <div className="font-medium">{vote.election.election_type} Election</div>
+                      {format(vote.election.start_date, "yyyy")}
                     </TableCell>
                     <TableCell className="min-w-[180px]">
                       <div className="space-y-1">
-                        <div className="font-medium">{vote.candidateName}</div>
+                        <div className="font-medium">{vote.candidate.name}</div>
                         <Badge
                           variant="outline"
-                          className={`text-xs ${getPartyColor(
-                            vote.candidateParty
-                          )}`}
+                          className={`text-xs ${getRoleColors(
+                            vote.candidate.role_display
+                          ).badge}`}
                         >
-                          {vote.candidateParty}
+                          {vote.candidate.role_display}
                         </Badge>
                       </div>
                     </TableCell>
                     <TableCell className="min-w-[120px]">
                       <div className="text-sm">
-                        <div>{format(vote.voteTime, "MMM dd, yyyy")}</div>
+                        <div>{format(vote.timestamp, "MMM dd, yyyy")}</div>
                         <div className="text-muted-foreground">
-                          {format(vote.voteTime, "h:mm a")}
+                          {format(vote.timestamp, "h:mm a")}
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="min-w-[120px]">
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm">{vote.location}</span>
-                      </div>
-                    </TableCell>
                     <TableCell className="min-w-[100px]">
-                      {getStatusBadge(vote.status)}
+                      {getStatusBadge("Verified")}
                     </TableCell>
                     <TableCell className="min-w-[120px]">
                       <div className="text-sm text-muted-foreground">
-                        {vote.deviceInfo}
+                        {vote.device || "Unknown Device"}
                       </div>
                     </TableCell>
                     <TableCell className="min-w-[70px]">
@@ -356,12 +381,8 @@ function Votes() {
           {/* Results info */}
           <div className="flex items-center justify-between space-x-2 py-4">
             <div className="text-sm text-muted-foreground">
-              Showing {startIndex + 1} to{" "}
-              {Math.min(endIndex, filteredVotes.length)} of{" "}
-              {filteredVotes.length} votes
-              {filteredVotes.length !== votesData.length && (
-                <span> (filtered from {votesData.length} total)</span>
-              )}
+              Showing {totalVotes > 0 ? startIndex + 1 : 0} to{" "}
+               {startIndex + votes.length} of {totalVotes} votes
             </div>
           </div>
 
@@ -370,8 +391,6 @@ function Votes() {
             currentPage={currentPage}
             totalPages={totalPages}
             onPageChange={setCurrentPage}
-            itemsPerPage={itemsPerPage}
-            onItemsPerPageChange={setItemsPerPage}
           />
         </CardContent>
       </Card>
