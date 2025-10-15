@@ -23,16 +23,6 @@ const useApi = () => {
     }
   };
 
-  const fetchActiveCandidates = async () => {
-    try {
-      const res = await axios.get(`/api/candidates/active/`);
-      return res.data;
-    } catch (error) {
-      console.error('Failed to fetch active candidates:', error);
-      throw new Error('Failed to fetch active candidates');
-    }
-  };
-
   const fetchElections = async (page = 1, filters = {}) => {
     try {
       const params = new URLSearchParams({ page });
@@ -47,9 +37,13 @@ const useApi = () => {
     }
   }; 
   
-  const fetchVotes = async (page = 1) => {
+  const fetchVotes = async (page = 1, filters = {}) => {
     try {
-      const res = await axios.get(`/api/votes/?page=${page}`);
+      const params = new URLSearchParams({ page });
+      if (filters.election_type) {
+        params.append('election__election_type', filters.election_type);
+      }
+      const res = await axios.get(`/api/votes/?${params.toString()}`);
       return res.data;
     } catch (error) {
       console.error('Failed to fetch votes:', error);
@@ -79,7 +73,6 @@ const useApi = () => {
 
   return {
     fetchCandidates,
-    fetchActiveCandidates,
     fetchElections,
     fetchVotes,
     fetchUsers,
