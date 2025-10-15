@@ -82,27 +82,33 @@ function VoteDetailsModal({ vote, open, onOpenChange }) {
     }
   };
 
-  const getPartyColor = (party) => {
-    switch (party) {
-      case "Democratic Party":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300";
-      case "Republican Party":
-        return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300";
-      case "Independent":
-        return "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300";
-      case "Green Party":
-        return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300";
+  const getRoleColors = (type) => {
+    switch (type) {
+      case "President":
+        return {
+          badge: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
+        }
+      case "Vice President":
+        return {
+          badge: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+        }
+      case "Secretary":
+        return {
+          badge: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+        }
       default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300";
+        return {
+          badge: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200",
+        }
     }
-  };
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            {getStatusIcon(vote.status)}
+            {getStatusIcon("Verified")}
             Vote Details - #{vote.id}
           </DialogTitle>
           <DialogDescription>
@@ -116,7 +122,7 @@ function VoteDetailsModal({ vote, open, onOpenChange }) {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg">Vote Status</CardTitle>
-                {getStatusBadge(vote.status)}
+                {getStatusBadge("Verified")}
               </div>
             </CardHeader>
             <CardContent>
@@ -132,10 +138,10 @@ function VoteDetailsModal({ vote, open, onOpenChange }) {
                     Cast Time
                   </p>
                   <p className="text-lg font-semibold">
-                    {format(vote.voteTime, "MMM dd, yyyy")}
+                    {format(vote.timestamp, "MMM dd, yyyy")}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {format(vote.voteTime, "h:mm a")}
+                    {format(vote.timestamp, "h:mm a")}
                   </p>
                 </div>
                 <div>
@@ -144,7 +150,7 @@ function VoteDetailsModal({ vote, open, onOpenChange }) {
                   </p>
                   <div className="flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-muted-foreground" />
-                    <p className="text-lg font-semibold">{vote.location}</p>
+                    <p className="text-lg font-semibold">{vote.location || "Unknown Location"}</p>
                   </div>
                 </div>
               </div>
@@ -163,17 +169,17 @@ function VoteDetailsModal({ vote, open, onOpenChange }) {
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-12 w-12">
-                    <AvatarImage src="/placeholder.svg" alt={vote.voterName} />
+                    <AvatarImage src={vote.voter.photo} alt={vote.voter.first_name + " " + vote.voter.last_name} />
                     <AvatarFallback>
-                      {vote.voterName
+                      {vote.voter.first_name + " " + vote.voter.last_name
                         .split(" ")
                         .map((n) => n[0])
                         .join("")}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="font-semibold text-lg">{vote.voterName}</p>
-                    <p className="text-muted-foreground">{vote.voterEmail}</p>
+                    <p className="font-semibold text-lg">{vote.voter.first_name + " " + vote.voter.last_name}</p>
+                    <p className="text-muted-foreground">{vote.voter.email}</p>
                   </div>
                 </div>
                 <Separator />
@@ -181,7 +187,7 @@ function VoteDetailsModal({ vote, open, onOpenChange }) {
                   <p className="text-sm font-medium text-muted-foreground">
                     Voter ID
                   </p>
-                  <p className="font-mono text-lg">{vote.voterId}</p>
+                  <p className="font-mono text-lg">{vote.voter.id}</p>
                 </div>
               </CardContent>
             </Card>
@@ -199,20 +205,33 @@ function VoteDetailsModal({ vote, open, onOpenChange }) {
                   <p className="text-sm font-medium text-muted-foreground">
                     Election
                   </p>
-                  <p className="font-semibold text-lg">{vote.electionTitle}</p>
+                  <p className="font-semibold text-lg">{vote.election.election_type} Election {format(vote.election.start_date, "yyyy")}</p>
                 </div>
                 <Separator />
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">
+                  <p className="text-sm font-medium text-muted-foreground mb-2">
                     Candidate Voted For
                   </p>
-                  <p className="font-semibold text-lg">{vote.candidateName}</p>
-                  <Badge
-                    variant="outline"
-                    className={`mt-2 ${getPartyColor(vote.candidateParty)}`}
-                  >
-                    {vote.candidateParty}
-                  </Badge>
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-12 w-12">
+                      <AvatarImage src={vote.candidate.photo} alt={vote.candidate.name} />
+                      <AvatarFallback>
+                        {vote.candidate.name
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="font-semibold text-lg">{vote.candidate.name}</p>
+                      <Badge
+                        variant="outline"
+                        className={`mt-1 ${getRoleColors(vote.candidate.role_display).badge}`}
+                      >
+                        {vote.candidate.role_display}
+                      </Badge>
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -236,13 +255,13 @@ function VoteDetailsModal({ vote, open, onOpenChange }) {
                     <p className="text-sm font-medium text-muted-foreground">
                       IP Address
                     </p>
-                    <p className="font-mono text-lg">{vote.ipAddress}</p>
+                    <p className="font-mono text-lg">{vote.ipAddress || "Unknown IP Address"}</p>
                   </div>
                   <div>
                     <p className="text-sm font-medium text-muted-foreground">
                       Device Information
                     </p>
-                    <p className="text-lg">{vote.deviceInfo}</p>
+                    <p className="text-lg">{vote.device || "Unknown Device"}</p>
                   </div>
                 </div>
                 <div className="space-y-4">
@@ -251,9 +270,9 @@ function VoteDetailsModal({ vote, open, onOpenChange }) {
                       Verification Status
                     </p>
                     <div className="flex items-center gap-2 mt-1">
-                      {getStatusIcon(vote.status)}
+                      {getStatusIcon("Verified")}
                       <span className="text-lg font-semibold">
-                        {vote.status}
+                        Verified
                       </span>
                     </div>
                   </div>
@@ -272,25 +291,6 @@ function VoteDetailsModal({ vote, open, onOpenChange }) {
               </div>
             </CardContent>
           </Card>
-
-          {/* Additional Information for Flagged Votes */}
-          {vote.status === "Flagged" && (
-            <Card className="border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-red-800 dark:text-red-200">
-                  <AlertTriangle className="h-5 w-5" />
-                  Flagged Vote Alert
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-red-700 dark:text-red-300">
-                  This vote has been flagged for manual review. Common reasons
-                  include duplicate IP addresses, suspicious timing patterns, or
-                  technical anomalies during the voting process.
-                </p>
-              </CardContent>
-            </Card>
-          )}
         </div>
       </DialogContent>
     </Dialog>
