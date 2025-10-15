@@ -43,6 +43,9 @@ const useApi = () => {
       if (filters.election_type) {
         params.append('election__election_type', filters.election_type);
       }
+      if (filters.search) {
+        params.append('search', filters.search);
+      }
       const res = await axios.get(`/api/votes/?${params.toString()}`);
       return res.data;
     } catch (error) {
