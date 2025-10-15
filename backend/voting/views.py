@@ -46,11 +46,7 @@ class ProfileViewSet(viewsets.ModelViewSet):
             status=status.HTTP_405_METHOD_NOT_ALLOWED,
         )
 
-    @action(
-        detail=False,
-        methods=["GET", "PUT", "PATCH"],
-        permission_classes=[IsAuthenticated],
-    )
+    @action(detail=False, methods=["GET", "PUT", "PATCH"], permission_classes=[IsAuthenticated])
     def me(self, request):
         profile = get_object_or_404(
             Profile.objects.select_related("user"), user=request.user
@@ -96,20 +92,6 @@ class CandidateViewSet(viewsets.ModelViewSet):
         if self.request.method in ["PATCH", "PUT"]:
             return UpdateCandidateSerializer
         return CandidateSerializer
-
-    @action(detail=False, methods=["get"], permission_classes=[IsAuthenticated])
-    def active(self, request):
-        queryset = (
-            Candidate.objects.filter(is_active=True)
-            .annotate(vote_count=Count("vote"))
-            .order_by("-created_at", "role")
-        )
-        page = self.paginate_queryset(queryset)
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
 
 
 class ElectionViewSet(viewsets.ModelViewSet):
@@ -206,12 +188,19 @@ class VoteViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post", "head", "options"]
     pagination_class = DefaultPagination
     permission_classes = [IsAuthenticated]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
+    filterset_fields = ["election__election_type"]
+    search_fields = ["candidate__name", "voter__id", "voter__first_name", "voter__last_name"]
 
     def get_queryset(self):
         user = self.request.user
         if user.is_staff:
-            return Vote.objects.select_related("candidate", "election", "voter", "voter__profile")
-        return Vote.objects.filter(voter=user).select_related("candidate", "election", "voter", "voter__profile")
+            return Vote.objects.select_related(
+                "candidate", "election", "voter", "voter__profile"
+            )
+        return Vote.objects.filter(voter=user).select_related(
+            "candidate", "election", "voter", "voter__profile"
+        )
 
     def get_serializer_class(self):
         if self.request.method == "POST":
