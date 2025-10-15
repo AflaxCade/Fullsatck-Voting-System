@@ -38,8 +38,9 @@ import DashboardLayout from "@/components/DashboardLayout";
 import VoteDetailsModal from "@/components/VoteDetailsModal";
 import ExportVotesDropdown from "../components/ExportVotesDropdown";
 import Pagination from "../components/Pagination";
-import { votesData } from "../data/dummy";
+import useDebounce from '../hooks/useDebounce';
 import useApi from "../hooks/useApi";
+import useMeta from "../hooks/useMeta";
 
 function Votes() {
   const [votes, setVotes] = useState([]);
@@ -47,13 +48,17 @@ function Votes() {
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalVotes, setTotalVotes] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const debouncedSearchTerm = useDebounce(searchTerm, 1000);
   const [electionFilter, setElectionFilter] = useState("all");
   const [selectedVote, setSelectedVote] = useState(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true)
   const { fetchVotes } = useApi();
 
+    useMeta({
+      title: "Votes",
+      description: "Manage votes for the election",
+    });
 
   useEffect(() => {
     const getVotes = async () => {
@@ -63,6 +68,9 @@ function Votes() {
         const filters = {};
         if (electionFilter !== "all") filters.election_type = electionFilter;
 
+        if (debouncedSearchTerm) {
+          filters.search = debouncedSearchTerm;
+        }
         const data = await fetchVotes(currentPage, filters);
         setVotes(data.results);
         setTotalVotes(data.count);
@@ -74,7 +82,7 @@ function Votes() {
     };
 
     getVotes();
-  }, [currentPage, electionFilter]);
+  }, [currentPage, electionFilter, debouncedSearchTerm]);
 
 
   // Pagination
@@ -145,7 +153,7 @@ function Votes() {
   }
 
   const LoadingSkeleton = () => (
-    <DashboardLayout searchPlaceholder="Search votes...">
+    <DashboardLayout searchPlaceholder="Search votes by voter id or name or candidate name...">
       {/* Header skeleton */}
       <div className="flex items-center justify-between">
         <div className="space-y-2">
@@ -230,7 +238,7 @@ function Votes() {
 
   return (
     <DashboardLayout
-      searchPlaceholder="Search votes..."
+      searchPlaceholder="Search votes by voter id or name or candidate name..."
       searchValue={searchTerm}
       onSearchChange={setSearchTerm}
     >
