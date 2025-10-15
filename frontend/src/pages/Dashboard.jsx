@@ -23,6 +23,7 @@ import { ChartContainer, ChartTooltip } from "../components/ui/chart";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "../components/ui/skeleton";
 import DashboardLayout from "../components/DashboardLayout";
+import useMeta from "../hooks/useMeta";
 import useApi from '../hooks/useApi';
 
 const barChartData = [
@@ -52,7 +53,7 @@ const chartConfig = {
 };
 
 export default function Dashboard() {
-  const { fetchCandidates, fetchElections, fetchVotes, fetchUsers, fetchActiveCandidates } = useApi();
+  const { fetchCandidates, fetchElections, fetchVotes, fetchUsers } = useApi();
   const [stats, setStats] = useState({
     candidates: 0,
     activeCandidates: 0,
@@ -62,21 +63,24 @@ export default function Dashboard() {
   });
   const [loading, setLoading] = useState(true);
 
+  useMeta({
+      title: "Dashboard",
+      description: "Overview of the voting platform statistics and activity.",
+  });
+
 
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
       try {
-        const [candidates, activeCandidates, elections, votes, users] = await Promise.all([
+        const [candidates, elections, votes, users] = await Promise.all([
           fetchCandidates(),
-          fetchActiveCandidates(),
           fetchElections(),
           fetchVotes(),
           fetchUsers(),
         ]);
         setStats({
           candidates: candidates.count,
-          activeCandidates: activeCandidates.count,
           elections: elections.count,
           votes: votes.count,
           users: users.count,
