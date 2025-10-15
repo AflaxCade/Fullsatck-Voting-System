@@ -58,8 +58,12 @@ function Votes() {
   useEffect(() => {
     const getVotes = async () => {
       setIsLoading(true);
+      setVotes([]); // Reset votes on filter change
       try {
-        const data = await fetchVotes(currentPage);
+        const filters = {};
+        if (electionFilter !== "all") filters.election_type = electionFilter;
+
+        const data = await fetchVotes(currentPage, filters);
         setVotes(data.results);
         setTotalVotes(data.count);
       } catch (error) {
@@ -70,28 +74,8 @@ function Votes() {
     };
 
     getVotes();
-  }, [currentPage]);
+  }, [currentPage, electionFilter]);
 
-  // Get unique elections for filter
-  const uniqueElections = Array.from(
-    new Set(votesData.map((v) => v.electionTitle))
-  );
-
-  // Filter votes
-  const filteredVotes = votesData.filter((vote) => {
-    const matchesSearch =
-      vote.voterName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vote.voterEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vote.voterId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      vote.candidateName.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus =
-      statusFilter === "all" ||
-      vote.status.toLowerCase() === statusFilter.toLowerCase();
-    const matchesElection =
-      electionFilter === "all" || vote.electionTitle === electionFilter;
-
-    return matchesSearch && matchesStatus && matchesElection;
-  });
 
   // Pagination
   const totalPages = Math.ceil(totalVotes / itemsPerPage);
@@ -257,7 +241,7 @@ function Votes() {
             Monitor and verify all votes cast in the system.
           </p>
         </div>
-        <ExportVotesDropdown votes={filteredVotes} />
+        <ExportVotesDropdown/>
       </div>
 
       {/* Votes Table */}
@@ -277,11 +261,15 @@ function Votes() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Elections</SelectItem>
-                  {uniqueElections.map((election) => (
-                    <SelectItem key={election} value={election}>
-                      {election}
-                    </SelectItem>
-                  ))}
+                  <SelectItem value="PR" className="text-foreground hover:bg-accent">
+                  Presidential
+                </SelectItem>
+                <SelectItem value="VP" className="text-foreground hover:bg-accent">
+                  Vice Presidential
+                </SelectItem>
+                <SelectItem value="SC" className="text-foreground hover:bg-accent">
+                  Secretary
+                </SelectItem>
                 </SelectContent>
               </Select>
             </div>
