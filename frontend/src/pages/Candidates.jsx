@@ -401,7 +401,7 @@ export default function Candidates() {
   }
 
   const LoadingSkeleton = () => (
-    <DashboardLayout searchPlaceholder="Search candidates...">
+    <DashboardLayout searchPlaceholder="Search candidates by id or name...">
       {/* Header skeleton */}
       <div className="flex items-center justify-between">
         <div className="space-y-2">
@@ -488,7 +488,7 @@ export default function Candidates() {
 
   return (
     <DashboardLayout
-      searchPlaceholder="Search candidates..."
+      searchPlaceholder="Search candidates by id or name..."
       searchValue={searchTerm}
       onSearchChange={setSearchTerm}
     >
