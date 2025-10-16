@@ -24,79 +24,52 @@ export default function Pagination({
 
           {/* Page numbers - simplified for mobile */}
           {(() => {
-            const pages = [];
-            const showEllipsis = totalPages > 5;
-
-            if (!showEllipsis) {
+            const pageItems = [];
+            if (totalPages <= 5) {
               for (let i = 1; i <= totalPages; i++) {
-                pages.push(
-                  <Button
-                    key={i}
-                    variant={currentPage === i ? "default" : "outline"}
-                    className="h-8 w-8 p-0"
-                    onClick={() => onPageChange(i)}
-                  >
-                    {i}
-                  </Button>
-                );
+                pageItems.push(i);
               }
             } else {
-              pages.push(
-                <Button
-                  key={1}
-                  variant={currentPage === 1 ? "default" : "outline"}
-                  className="h-8 w-8 p-0"
-                  onClick={() => onPageChange(1)}
-                >
-                  1
-                </Button>
-              );
-              if (currentPage > 2) {
-                pages.push(
-                  <span
-                    key="ellipsis1"
-                    className="px-1 text-sm text-muted-foreground"
-                  >
-                    ...
-                  </span>
-                );
+              let start = 1;
+              if (currentPage > 4) {
+                start = currentPage - 3;
               }
-              if (currentPage !== 1 && currentPage !== totalPages) {
-                pages.push(
-                  <Button
-                    key={currentPage}
-                    variant="default"
-                    className="h-8 w-8 p-0"
-                    onClick={() => onPageChange(currentPage)}
-                  >
-                    {currentPage}
-                  </Button>
-                );
+
+              if (start > totalPages - 4) {
+                start = totalPages - 4;
               }
-              if (currentPage < totalPages - 1) {
-                pages.push(
-                  <span
-                    key="ellipsis2"
-                    className="px-1 text-sm text-muted-foreground"
-                  >
-                    ...
-                  </span>
-                );
+
+              for (let i = 0; i < 4; i++) {
+                pageItems.push(start + i);
               }
-              if (totalPages > 1) {
-                pages.push(
-                  <Button
-                    key={totalPages}
-                    variant={currentPage === totalPages ? "default" : "outline"}
-                    className="h-8 w-8 p-0"
-                    onClick={() => onPageChange(totalPages)}
-                  >
-                    {totalPages}
-                  </Button>
-                );
+
+              if (start + 3 < totalPages) {
+                if (start + 3 < totalPages - 1) {
+                  pageItems.push("...");
+                }
+                pageItems.push(totalPages);
               }
             }
-            return pages;
+
+            return pageItems.map((item, index) =>
+              item === "..." ? (
+                <span
+                  key={`ellipsis-${index}`}
+                  className="px-1 text-sm text-muted-foreground"
+                >
+                  ...
+                </span>
+              ) : (
+                <Button
+                  key={item}
+                  variant={currentPage === item ? "default" : "outline"}
+                  className="h-8 w-8 p-0"
+                  onClick={() => onPageChange(item)}
+                >
+                  {item}
+                </Button>
+              )
+            );
           })()}
 
           {/* Next button */}
