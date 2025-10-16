@@ -249,7 +249,7 @@ function Votes() {
             Monitor and verify all votes cast in the system.
           </p>
         </div>
-        <ExportVotesDropdown/>
+        <ExportVotesDropdown votes={votes} />
       </div>
 
       {/* Votes Table */}
