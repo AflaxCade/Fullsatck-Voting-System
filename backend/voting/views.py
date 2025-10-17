@@ -95,8 +95,9 @@ class CandidateViewSet(viewsets.ModelViewSet):
 
 
 class ElectionViewSet(viewsets.ModelViewSet):
-    filter_backends = [DjangoFilterBackend]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
     filterset_fields = ["election_type"]
+    search_fields = ["id", "candidates__name"]
     pagination_class = DefaultPagination
 
     def get_permissions(self):
