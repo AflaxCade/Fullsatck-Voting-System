@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
-  Calendar,
   Plus,
   MoreHorizontal,
   Edit,
@@ -15,7 +14,7 @@ import {
   XCircle,
   Download,
 } from "lucide-react";
-import { format } from "date-fns";
+import { format, parseISO, isBefore, isAfter } from "date-fns";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -49,7 +48,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import DashboardLayout from "@/components/DashboardLayout";
 
 import AddElectionModal from "@/components/AddElectionModal";
@@ -60,14 +59,20 @@ import StartElectionDialog from "@/components/StartElectionDialog";
 import PauseElectionDialog from "@/components/PauseElectionDialog";
 import ExportResultsModal from "@/components/ExportResultsModal";
 import Pagination from "../components/Pagination";
-import { electionsData } from "@/data/dummy";
+import useApi from "../hooks/useApi";
+import useDebounce from "../hooks/useDebounce";
+import useMeta from "../hooks/useMeta";
 
 export default function Elections() {
+  const [elections, setElections] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [totalElections, setTotalElections] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearchTerm = useDebounce(searchTerm, 1000);
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [isLoading, setIsLoading] = useState(true);
 
   const [selectedElection, setSelectedElection] = useState(null);
   const [addElectionOpen, setAddElectionOpen] = useState(false);
@@ -78,25 +83,51 @@ export default function Elections() {
   const [pauseDialogOpen, setPauseDialogOpen] = useState(false);
   const [exportModalOpen, setExportModalOpen] = useState(false);
 
-  // Filter elections
-  const filteredElections = electionsData.filter((election) => {
-    const matchesSearch =
-      election.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      election.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      election.type.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus =
-      statusFilter === "all" ||
-      election.status.toLowerCase() === statusFilter.toLowerCase();
-    const matchesType = typeFilter === "all" || election.type === typeFilter;
+  const { fetchElections } = useApi();
 
-    return matchesSearch && matchesStatus && matchesType;
+  useMeta({
+    title: "Elections",
+    description: "Manage and monitor all elections in the system.",
   });
 
+  useEffect(() => {
+    const getElections = async () => {
+      setIsLoading(true);
+      try {
+        const filters = {};
+        if (typeFilter !== "all") filters.election_type = typeFilter;
+        if (debouncedSearchTerm) filters.search = debouncedSearchTerm;
+
+        const data = await fetchElections(currentPage, filters);
+        setElections(data.results);
+        setTotalElections(data.count);
+      } catch (error) {
+        console.error("Error fetching elections:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    getElections();
+  }, [currentPage, typeFilter, debouncedSearchTerm]);
+
+  function getElectionStatus(election) {
+    const now = new Date();
+    const start = parseISO(election.start_date);
+    const end = parseISO(election.end_date);
+
+    if (isAfter(start, now)) {
+      return "Upcoming"   // hasn't started yet
+    }
+    if (isBefore(end, now)) {
+      return "Ended"  // already ended
+    }
+    return "Active"       // between start and end
+  }
+
   // Pagination
-  const totalPages = Math.ceil(filteredElections.length / itemsPerPage);
+  const totalPages = Math.ceil(totalElections / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentElections = filteredElections.slice(startIndex, endIndex);
 
   const getStatusBadge = (status) => {
     switch (status) {
@@ -106,16 +137,16 @@ export default function Elections() {
             Active
           </Badge>
         );
-      case "Completed":
+      case "Ended":
         return (
           <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
-            Completed
+            Ended
           </Badge>
         );
-      case "Scheduled":
+      case "Upcoming":
         return (
           <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">
-            Scheduled
+            Upcoming
           </Badge>
         );
       case "Draft":
@@ -129,9 +160,9 @@ export default function Elections() {
     switch (status) {
       case "Active":
         return <Play className="h-4 w-4 text-green-600" />;
-      case "Completed":
+      case "Ended":
         return <CheckCircle className="h-4 w-4 text-blue-600" />;
-      case "Scheduled":
+      case "Upcoming":
         return <Clock className="h-4 w-4 text-yellow-600" />;
       case "Draft":
         return <Edit className="h-4 w-4 text-gray-600" />;
@@ -139,6 +170,87 @@ export default function Elections() {
         return <XCircle className="h-4 w-4 text-red-600" />;
     }
   };
+
+  const getElectionColors = (type) => {
+    switch (type) {
+      case "Presidential":
+        return {
+          badge: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
+        }
+      case "Vice Presidential":
+        return {
+          badge: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+        }
+      case "Secretary":
+        return {
+          badge: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+        }
+      default:
+        return {
+          badge: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200",
+        }
+    }
+  }
+
+  const LoadingSkeleton = () => (
+    <DashboardLayout
+      searchPlaceholder="Search elections..."
+      searchValue={searchTerm}
+      onSearchChange={setSearchTerm}
+    >
+      <div className="flex items-center justify-between">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-4 w-96" />
+        </div>
+        <Skeleton className="h-10 w-36" />
+      </div>
+      <Card>
+        <CardHeader>
+          <div className="flex flex-col space-y-4 lg:flex-row lg:items-center lg:justify-between lg:space-y-0">
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-32" />
+              <Skeleton className="h-4 w-64" />
+            </div>
+            <div className="flex space-x-2">
+              <Skeleton className="h-9 w-32" />
+              <Skeleton className="h-9 w-40" />
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  {Array.from({ length: 9 }).map((_, i) => (
+                    <TableHead key={i}>
+                      <Skeleton className="h-4 w-20" />
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {Array.from({ length: 10 }).map((_, i) => (
+                  <TableRow key={i}>
+                    {Array.from({ length: 9 }).map((_, j) => (
+                      <TableCell key={j}>
+                        <Skeleton className="h-4 w-full" />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </DashboardLayout>
+  );
+
+  if (isLoading) {
+    return <LoadingSkeleton />;
+  }
 
   return (
     <DashboardLayout
@@ -157,77 +269,6 @@ export default function Elections() {
           <Plus className="mr-2 h-4 w-4" />
           Create Election
         </Button>
-      </div>
-
-      {/* Stats Cards */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total Elections
-            </CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{electionsData.length}</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+1</span> from last month
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Active Elections
-            </CardTitle>
-            <Play className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {electionsData.filter((e) => e.status === "Active").length}
-            </div>
-            <p className="text-xs text-muted-foreground">Currently running</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total Votes Cast
-            </CardTitle>
-            <Vote className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {electionsData
-                .reduce((sum, e) => sum + e.totalVotes, 0)
-                .toLocaleString()}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Across all elections
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Average Turnout
-            </CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {(
-                electionsData.reduce((sum, e) => sum + e.turnoutRate, 0) /
-                electionsData.length
-              ).toFixed(1)}
-              %
-            </div>
-            <p className="text-xs text-muted-foreground">Voter participation</p>
-          </CardContent>
-        </Card>
       </div>
 
       {/* Elections Table */}
@@ -274,141 +315,149 @@ export default function Elections() {
             <Table className="min-w-full">
               <TableHeader>
                 <TableRow>
+                  <TableHead className="min-w-[80px]">ID</TableHead>
                   <TableHead className="min-w-[250px]">Election</TableHead>
-                  <TableHead className="min-w-[100px]">Type</TableHead>
+                  <TableHead className="min-w-[100px]">Election Type</TableHead>
                   <TableHead className="min-w-[100px]">Status</TableHead>
-                  <TableHead className="min-w-[120px]">Duration</TableHead>
+                  <TableHead className="min-w-[120px]">Start date</TableHead>
+                  <TableHead className="min-w-[120px]">End date</TableHead>
                   <TableHead className="min-w-[100px]">Candidates</TableHead>
                   <TableHead className="min-w-[100px]">Votes</TableHead>
-                  <TableHead className="min-w-[100px]">Turnout</TableHead>
                   <TableHead className="w-[70px]">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {currentElections.map((election) => (
-                  <TableRow key={election.id}>
-                    <TableCell className="min-w-[250px]">
-                      <div className="space-y-1">
-                        <div className="font-medium">{election.title}</div>
-                        <div className="text-sm text-muted-foreground line-clamp-2">
-                          {election.description}
+                {elections.map((election) => {
+                  const status = getElectionStatus(election);
+                  return (
+                    <TableRow key={election.id}>
+                      <TableCell className="min-w-[80px] font-medium">
+                        {election.id}
+                      </TableCell>
+                      <TableCell className="min-w-[250px]">
+                        <div className="space-y-1">
+                          <div className="font-medium">
+                            {election.election_type} Election {format(election.start_date, "yyyy")}
+                          </div>
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="min-w-[100px]">
-                      <Badge variant="outline">{election.type}</Badge>
-                    </TableCell>
-                    <TableCell className="min-w-[100px]">
-                      <div className="flex items-center gap-2">
-                        {getStatusIcon(election.status)}
-                        {getStatusBadge(election.status)}
-                      </div>
-                    </TableCell>
-                    <TableCell className="min-w-[120px]">
-                      <div className="text-sm">
-                        <div>{format(election.startDate, "MMM dd, yyyy")}</div>
-                        <div className="text-muted-foreground">
-                          to {format(election.endDate, "MMM dd, yyyy")}
+                      </TableCell>
+                      <TableCell className="min-w-[100px]">
+                        <Badge
+                          variant="outline" className={`text-xs ${getElectionColors(election.election_type).badge}`}>
+                          {election.election_type}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="min-w-[100px]">
+                        <div className="flex items-center gap-2">
+                          {getStatusIcon(status)}
+                          {getStatusBadge(status)}
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="min-w-[100px]">
-                      <div className="flex items-center gap-2">
-                        <Users className="h-4 w-4 text-muted-foreground" />
-                        <span>{election.totalCandidates}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="min-w-[100px]">
-                      <div className="flex items-center gap-2">
-                        <Vote className="h-4 w-4 text-muted-foreground" />
-                        <span>{election.totalVotes.toLocaleString()}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="min-w-[100px]">
-                      <div className="space-y-1">
-                        <div className="text-sm font-medium">
-                          {election.turnoutRate.toFixed(1)}%
+                      </TableCell>
+                      <TableCell className="min-w-[120px]">
+                        <div className="text-sm">
+                          <div>
+                            {format(parseISO(election.start_date), "MMM dd, yyyy")}
+                          </div>
                         </div>
-                        <Progress
-                          value={election.turnoutRate}
-                          className="h-1"
-                        />
-                      </div>
-                    </TableCell>
-                    <TableCell className="min-w-[70px]">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" className="h-8 w-8 p-0">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedElection(election);
-                              setDetailsModalOpen(true);
-                            }}
-                          >
-                            <Eye className="mr-2 h-4 w-4" />
-                            View Details
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedElection(election);
-                              setEditModalOpen(true);
-                            }}
-                          >
-                            <Edit className="mr-2 h-4 w-4" />
-                            Edit Election
-                          </DropdownMenuItem>
-                          {election.status === "Draft" && (
+                      </TableCell>
+                      <TableCell className="min-w-[120px]">
+                        <div className="text-sm">
+                          <div>
+                            {format(parseISO(election.end_date), "MMM dd, yyyy")}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="min-w-[100px]">
+                        <div className="flex items-center gap-2">
+                          <Users className="h-4 w-4 text-muted-foreground" />
+                          <span>{election.candidates.length}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="min-w-[100px]">
+                        <div className="flex items-center gap-2">
+                          <Vote className="h-4 w-4 text-muted-foreground" />
+                          <span>
+                            {election.candidates
+                              .reduce((acc, c) => acc + c.votes, 0)
+                              .toLocaleString()}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="min-w-[70px]">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="h-8 w-8 p-0">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
                             <DropdownMenuItem
                               onClick={() => {
                                 setSelectedElection(election);
-                                setStartDialogOpen(true);
+                                setDetailsModalOpen(true);
                               }}
                             >
-                              <Play className="mr-2 h-4 w-4" />
-                              Start Election
+                              <Eye className="mr-2 h-4 w-4" />
+                              View Details
                             </DropdownMenuItem>
-                          )}
-                          {election.status === "Active" && (
                             <DropdownMenuItem
                               onClick={() => {
                                 setSelectedElection(election);
-                                setPauseDialogOpen(true);
+                                setEditModalOpen(true);
                               }}
                             >
-                              <Pause className="mr-2 h-4 w-4" />
-                              Pause Election
+                              <Edit className="mr-2 h-4 w-4" />
+                              Edit Election
                             </DropdownMenuItem>
-                          )}
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedElection(election);
-                              setExportModalOpen(true);
-                            }}
-                          >
-                            <Download className="mr-2 h-4 w-4" />
-                            Export Results
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            className="text-red-600"
-                            onClick={() => {
-                              setSelectedElection(election);
-                              setDeleteDialogOpen(true);
-                            }}
-                          >
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                            {status === "Draft" && (
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  setSelectedElection(election);
+                                  setStartDialogOpen(true);
+                                }}
+                              >
+                                <Play className="mr-2 h-4 w-4" />
+                                Start Election
+                              </DropdownMenuItem>
+                            )}
+                            {status === "Active" && (
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  setSelectedElection(election);
+                                  setPauseDialogOpen(true);
+                                }}
+                              >
+                                <Pause className="mr-2 h-4 w-4" />
+                                Pause Election
+                              </DropdownMenuItem>
+                            )}
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setSelectedElection(election);
+                                setExportModalOpen(true);
+                              }}
+                            >
+                              <Download className="mr-2 h-4 w-4" />
+                              Export Results
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              className="text-red-600"
+                              onClick={() => {
+                                setSelectedElection(election);
+                                setDeleteDialogOpen(true);
+                              }}
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>
@@ -416,12 +465,8 @@ export default function Elections() {
           {/* Results info */}
           <div className="flex items-center justify-between space-x-2 py-4">
             <div className="text-sm text-muted-foreground">
-              Showing {startIndex + 1} to{" "}
-              {Math.min(endIndex, filteredElections.length)} of{" "}
-              {filteredElections.length} elections
-              {filteredElections.length !== electionsData.length && (
-                <span> (filtered from {electionsData.length} total)</span>
-              )}
+              Showing {totalElections > 0 ? startIndex + 1 : 0} to{" "}
+              {startIndex + elections.length} of {totalElections} elections
             </div>
           </div>
 
@@ -430,8 +475,6 @@ export default function Elections() {
             currentPage={currentPage}
             totalPages={totalPages}
             onPageChange={setCurrentPage}
-            itemsPerPage={itemsPerPage}
-            onItemsPerPageChange={setItemsPerPage}
           />
         </CardContent>
       </Card>
