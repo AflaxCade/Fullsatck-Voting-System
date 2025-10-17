@@ -70,7 +70,6 @@ export default function Elections() {
   const [totalElections, setTotalElections] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm, 1000);
-  const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
 
@@ -194,7 +193,7 @@ export default function Elections() {
 
   const LoadingSkeleton = () => (
     <DashboardLayout
-      searchPlaceholder="Search elections..."
+      searchPlaceholder="Search elections by id or candidate name"
       searchValue={searchTerm}
       onSearchChange={setSearchTerm}
     >
@@ -254,7 +253,7 @@ export default function Elections() {
 
   return (
     <DashboardLayout
-      searchPlaceholder="Search elections..."
+      searchPlaceholder="Search elections by id or candidate name..."
       searchValue={searchTerm}
       onSearchChange={setSearchTerm}
     >
@@ -282,29 +281,15 @@ export default function Elections() {
               </CardDescription>
             </div>
             <div className="flex flex-col space-y-2 sm:flex-row sm:items-center sm:space-y-0 sm:space-x-2">
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-32">
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                  <SelectItem value="scheduled">Scheduled</SelectItem>
-                  <SelectItem value="draft">Draft</SelectItem>
-                </SelectContent>
-              </Select>
               <Select value={typeFilter} onValueChange={setTypeFilter}>
                 <SelectTrigger className="w-full sm:w-40">
                   <SelectValue placeholder="Type" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="Presidential">Presidential</SelectItem>
-                  <SelectItem value="Governor">Governor</SelectItem>
-                  <SelectItem value="Senate">Senate</SelectItem>
-                  <SelectItem value="Mayor">Mayor</SelectItem>
-                  <SelectItem value="Local">Local</SelectItem>
+                  <SelectItem value="PR">Presidential</SelectItem>
+                  <SelectItem value="VP">Vice Presidential</SelectItem>
+                  <SelectItem value="SC">Secretary</SelectItem>
                 </SelectContent>
               </Select>
             </div>
