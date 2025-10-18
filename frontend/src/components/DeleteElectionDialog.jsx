@@ -18,7 +18,7 @@ import axios from "axios";
 import { getValidAccessToken } from "../utils/tokenHelper";
 
 
-export default function DeleteElectionDialog({ open, onOpenChange, election }) {
+export default function DeleteElectionDialog({ open, onOpenChange, election, onElectionDeleted }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmText, setConfirmText] = useState("")
   const apiUrl = import.meta.env.VITE_API_BASE_URL;
@@ -48,6 +48,7 @@ export default function DeleteElectionDialog({ open, onOpenChange, election }) {
       });
 
       toast.success(`Election "${election.election_type}" deleted successfully.`);
+      if (onElectionDeleted) onElectionDeleted();
     } catch (error) {
       console.error("Error deleting election:", error);
       toast.error(

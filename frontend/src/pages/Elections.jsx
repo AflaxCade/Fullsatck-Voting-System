@@ -70,6 +70,7 @@ export default function Elections() {
   const debouncedSearchTerm = useDebounce(searchTerm, 1000);
   const [typeFilter, setTypeFilter] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
+  const [refetchTrigger, setRefetchTrigger] = useState(0);
 
   const [selectedElection, setSelectedElection] = useState(null);
   const [addElectionOpen, setAddElectionOpen] = useState(false);
@@ -105,7 +106,12 @@ export default function Elections() {
     };
 
     getElections();
-  }, [currentPage, typeFilter, debouncedSearchTerm]);
+  }, [currentPage, typeFilter, debouncedSearchTerm, refetchTrigger]);
+
+  const handleElectionDeleted = () => {
+    setRefetchTrigger((prev) => prev + 1);
+    setCurrentPage(1);
+  };
 
   function getElectionStatus(election) {
     const now = new Date();
@@ -460,6 +466,7 @@ export default function Elections() {
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
         election={selectedElection}
+        onElectionDeleted={handleElectionDeleted}
       />
 
       {/* <ExportResultsModal
