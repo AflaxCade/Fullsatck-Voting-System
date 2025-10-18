@@ -82,17 +82,20 @@ class CandidateViewSet(viewsets.ModelViewSet):
         return [IsAuthenticated()]
 
     def get_queryset(self):
-        base_queryset = Candidate.objects.annotate(vote_count=Count("vote")).order_by(
-            "-created_at", "role"
-        )
-        if self.request.user.is_staff:
-            return base_queryset
-        return base_queryset.filter(is_active=True)
+            return Candidate.objects.annotate(vote_count=Count("vote")).order_by(
+                "-created_at", "role"
+            )
 
     def get_serializer_class(self):
         if self.request.method in ["PATCH", "PUT"]:
             return UpdateCandidateSerializer
         return CandidateSerializer
+    
+    @action(detail=False, methods=["get"], permission_classes=[IsAuthenticated])
+    def active(self, request):
+        queryset = Candidate.objects.filter(is_active=True).order_by("-created_at", "role")
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
 
 class ElectionViewSet(viewsets.ModelViewSet):
@@ -135,12 +138,8 @@ class ElectionViewSet(viewsets.ModelViewSet):
             vote_count=Subquery(vote_count_subquery, output_field=IntegerField())
         )
 
-        if self.request.user.is_staff:
-            return Election.objects.prefetch_related(
-                Prefetch("candidates", queryset=candidate_qs)
-            )
-        return Election.objects.filter(is_active=True).prefetch_related(
-            Prefetch("candidates", queryset=candidate_qs.filter(is_active=True))
+        return Election.objects.prefetch_related(
+            Prefetch("candidates", queryset=candidate_qs)
         )
 
     @action(detail=True, methods=["get"], permission_classes=[IsAdminUser])
