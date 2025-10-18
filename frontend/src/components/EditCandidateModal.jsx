@@ -22,6 +22,7 @@ export default function EditCandidateModal({ isOpen, onClose, onSave, candidate 
     email: "",
     address: "",
     campaign_slogan: "",
+    is_active: false,
   });
 
   const [avatarPreview, setAvatarPreview] = useState("");
@@ -43,6 +44,7 @@ export default function EditCandidateModal({ isOpen, onClose, onSave, candidate 
         email: candidate.email || "",
         address: candidate.address || "",
         campaign_slogan: candidate.campaign_slogan || "",
+        is_active: candidate.is_active,
       });
       setAvatarPreview(candidate.photo || "");
       setAvatarFile(null);
@@ -84,6 +86,7 @@ export default function EditCandidateModal({ isOpen, onClose, onSave, candidate 
       data.append("email", formData.email);
       data.append("address", formData.address);
       data.append("campaign_slogan", formData.campaign_slogan);
+      data.append("is_active", formData.is_active);
       if (avatarFile) {
         data.append("photo", avatarFile);
       }
@@ -230,18 +233,40 @@ export default function EditCandidateModal({ isOpen, onClose, onSave, candidate 
                       required
                     />
                   </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="address">Address</Label>
+                    <Input
+                      id="address"
+                      placeholder="Street address, City, State, ZIP"
+                      value={formData.address}
+                      onChange={(e) => handleInputChange("address", e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="status">Status</Label>
+                    <Select
+                      value={String(formData.is_active)}
+                      onValueChange={(value) =>
+                        handleInputChange("is_active", value === 'true')
+                      }
+                      required
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="true">Active</SelectItem>
+                        <SelectItem value="false">Inactive</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="address">Address</Label>
-                <Input
-                  id="address"
-                  placeholder="Street address, City, State, ZIP"
-                  value={formData.address}
-                  onChange={(e) => handleInputChange("address", e.target.value)}
-                  required
-                />
-              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="campaign_slogan">Campaign Slogan</Label>
                 <Textarea
