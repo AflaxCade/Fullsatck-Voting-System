@@ -108,6 +108,11 @@ export default function Elections() {
     getElections();
   }, [currentPage, typeFilter, debouncedSearchTerm, refetchTrigger]);
 
+  const handleElectionAdded = () => {
+    setRefetchTrigger((prev) => prev + 1);
+    setCurrentPage(1);
+  };
+
   const handleElectionDeleted = () => {
     setRefetchTrigger((prev) => prev + 1);
     setCurrentPage(1);
@@ -448,6 +453,7 @@ export default function Elections() {
       <AddElectionModal
         open={addElectionOpen}
         onOpenChange={setAddElectionOpen}
+        onElectionAdded={handleElectionAdded}
       />
 
       <ElectionDetailsModal
