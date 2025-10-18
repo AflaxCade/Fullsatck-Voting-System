@@ -152,8 +152,8 @@ export default function ElectionDetailsModal({ open, onOpenChange, election }) {
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="font-medium text-foreground">{candidate.votes.toLocaleString()} votes</div>
-                            <div className="text-sm text-muted-foreground">{percentage.toFixed(1)}%</div>
+                            <div className="font-medium text-foreground">{candidate.votes} votes</div>
+                            <div className="text-sm text-muted-foreground">{percentage.toFixed(2)}%</div>
                           </div>
                         </div>
                         <Progress value={percentage} className="h-2" />
