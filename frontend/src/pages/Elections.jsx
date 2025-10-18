@@ -74,7 +74,7 @@ export default function Elections() {
 
   const [selectedElection, setSelectedElection] = useState(null);
   const [addElectionOpen, setAddElectionOpen] = useState(false);
-  // const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   // const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
@@ -450,13 +450,13 @@ export default function Elections() {
         onOpenChange={setAddElectionOpen}
       />
 
-      {/* <ElectionDetailsModal
+      <ElectionDetailsModal
         open={detailsModalOpen}
         onOpenChange={setDetailsModalOpen}
         election={selectedElection}
       />
 
-      <EditElectionModal
+      {/* <EditElectionModal
         open={editModalOpen}
         onOpenChange={setEditModalOpen}
         election={selectedElection}

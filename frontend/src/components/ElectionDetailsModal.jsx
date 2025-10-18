@@ -4,43 +4,67 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
-import { Calendar, Users, Vote, Clock, User, Settings, BarChart3, TrendingUp } from "lucide-react"
-import { format } from "date-fns"
+import { Calendar, Settings, BarChart3 } from "lucide-react"
+import { format, parseISO, isBefore, isAfter } from "date-fns"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 
 export default function ElectionDetailsModal({ open, onOpenChange, election }) {
   if (!election) return null
 
+  function getElectionStatus(election) {
+    const now = new Date();
+    const start = parseISO(election.start_date);
+    const end = parseISO(election.end_date);
+
+    if (isAfter(start, now)) {
+      return "Upcoming"
+    }
+    if (isBefore(end, now)) {
+      return "Ended"
+    }
+    return "Active"
+  }
+
+  const status = getElectionStatus(election);
+  const totalVotes = election.candidates.reduce((acc, c) => acc + c.votes, 0);
+
+
   const getStatusBadge = (status) => {
     switch (status) {
       case "Active":
         return <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">Active</Badge>
-      case "Completed":
-        return <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">Completed</Badge>
-      case "Scheduled":
+      case "Ended":
+        return <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">Ended</Badge>
+      case "Upcoming":
         return (
-          <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">Scheduled</Badge>
+          <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">Upcoming</Badge>
         )
-      case "Draft":
-        return <Badge variant="secondary">Draft</Badge>
       default:
         return <Badge variant="secondary">{status}</Badge>
     }
   }
 
-  const mockCandidates = [
-    { name: "John Smith", votes: 8420, percentage: 54.6 },
-    { name: "Sarah Johnson", votes: 4230, percentage: 27.4 },
-    { name: "Mike Davis", votes: 2100, percentage: 13.6 },
-    { name: "Lisa Wilson", votes: 670, percentage: 4.4 },
-  ]
-
-  const mockRecentActivity = [
-    { time: "2 hours ago", action: "Vote cast by user #12345", type: "vote" },
-    { time: "4 hours ago", action: "Candidate John Smith updated profile", type: "update" },
-    { time: "6 hours ago", action: "100 votes cast in the last hour", type: "milestone" },
-    { time: "1 day ago", action: "Election monitoring started", type: "system" },
-  ]
+  const getElectionColors = (type) => {
+    switch (type) {
+      case "Presidential":
+        return {
+          badge: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
+        }
+      case "Vice Presidential":
+        return {
+          badge: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+        }
+      case "Secretary":
+        return {
+          badge: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+        }
+      default:
+        return {
+          badge: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200",
+        }
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -48,62 +72,16 @@ export default function ElectionDetailsModal({ open, onOpenChange, election }) {
         <DialogHeader>
           <div className="flex items-start justify-between">
             <div>
-              <DialogTitle className="text-2xl text-foreground">{election.title}</DialogTitle>
-              <DialogDescription className="mt-2 text-muted-foreground">{election.description}</DialogDescription>
+              <DialogTitle className="text-2xl text-foreground">{election.election_type} Election</DialogTitle>
+              <DialogDescription className="mt-2 text-muted-foreground">
+                Created on {format(parseISO(election.created_at), "PPP")}
+              </DialogDescription>
             </div>
-            {getStatusBadge(election.status)}
+            {getStatusBadge(status)}
           </div>
         </DialogHeader>
 
         <div className="space-y-6">
-          {/* Overview Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="bg-card text-card-foreground border-border">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-foreground">Total Votes</CardTitle>
-                <Vote className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-foreground">{election.totalVotes.toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground">
-                  <span className="text-green-600 dark:text-green-400">+234</span> in last hour
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card text-card-foreground border-border">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-foreground">Turnout Rate</CardTitle>
-                <TrendingUp className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-foreground">{election.turnoutRate.toFixed(1)}%</div>
-                <Progress value={election.turnoutRate} className="mt-2" />
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card text-card-foreground border-border">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-foreground">Candidates</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-foreground">{election.totalCandidates}</div>
-                <p className="text-xs text-muted-foreground">Running for office</p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card text-card-foreground border-border">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-foreground">Eligible Voters</CardTitle>
-                <User className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-foreground">{election.eligibleVoters.toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground">Registered voters</p>
-              </CardContent>
-            </Card>
-          </div>
 
           {/* Election Information */}
           <Card className="bg-card text-card-foreground border-border">
@@ -122,22 +100,11 @@ export default function ElectionDetailsModal({ open, onOpenChange, election }) {
                   </div>
                   <div className="ml-6 space-y-1">
                     <p className="text-sm text-foreground">
-                      <span className="font-medium">Start:</span> {format(election.startDate, "PPP 'at' p")}
+                      <span className="font-medium">Start:</span> {format(parseISO(election.start_date), "PPP 'at' p")}
                     </p>
                     <p className="text-sm text-foreground">
-                      <span className="font-medium">End:</span> {format(election.endDate, "PPP 'at' p")}
+                      <span className="font-medium">End:</span> {format(parseISO(election.end_date), "PPP 'at' p")}
                     </p>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <User className="h-4 w-4 text-muted-foreground" />
-                    <span className="font-medium text-foreground">Created By</span>
-                  </div>
-                  <div className="ml-6 space-y-1">
-                    <p className="text-sm text-foreground">{election.createdBy}</p>
-                    <p className="text-xs text-muted-foreground">{format(election.createdAt, "PPP 'at' p")}</p>
                   </div>
                 </div>
               </div>
@@ -146,8 +113,8 @@ export default function ElectionDetailsModal({ open, onOpenChange, election }) {
 
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <Badge variant="outline" className="border-border text-foreground">
-                    {election.type}
+                  <Badge variant="outline" className={getElectionColors(election.election_type).badge}>
+                    {election.election_type}
                   </Badge>
                   <span className="text-sm text-muted-foreground">Election Type</span>
                 </div>
@@ -156,63 +123,75 @@ export default function ElectionDetailsModal({ open, onOpenChange, election }) {
           </Card>
 
           {/* Current Results */}
-          {election.status === "Active" || election.status === "Completed" ? (
+          {status === "Active" || status === "Ended" ? (
             <Card className="bg-card text-card-foreground border-border">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-foreground">
                   <BarChart3 className="h-5 w-5" />
-                  Current Results
+                  Results
                 </CardTitle>
                 <CardDescription className="text-muted-foreground">
-                  {election.status === "Active" ? "Live results (updates every 5 minutes)" : "Final results"}
+                  {status === "Active" ? `Live results - ${totalVotes.toLocaleString()} total votes` : `Final results - ${totalVotes.toLocaleString()} total votes`}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {mockCandidates.map((candidate, index) => (
-                    <div key={candidate.name} className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-medium text-sm">
-                            {index + 1}
+                  {election.candidates.sort((a, b) => b.votes - a.votes).map((candidate) => {
+                    const percentage = totalVotes > 0 ? (candidate.votes / totalVotes) * 100 : 0;
+                    return (
+                      <div key={candidate.id} className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <Avatar className="h-10 w-10">
+                              <AvatarImage src={candidate.photo} alt={candidate.name} />
+                              <AvatarFallback>{candidate.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <span className="font-medium text-foreground">{candidate.name}</span>
+                              <p className="text-sm text-muted-foreground">{candidate.campaign_slogan}</p>
+                            </div>
                           </div>
-                          <span className="font-medium text-foreground">{candidate.name}</span>
+                          <div className="text-right">
+                            <div className="font-medium text-foreground">{candidate.votes.toLocaleString()} votes</div>
+                            <div className="text-sm text-muted-foreground">{percentage.toFixed(1)}%</div>
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <div className="font-medium text-foreground">{candidate.votes.toLocaleString()} votes</div>
-                          <div className="text-sm text-muted-foreground">{candidate.percentage}%</div>
-                        </div>
+                        <Progress value={percentage} className="h-2" />
                       </div>
-                      <Progress value={candidate.percentage} className="h-2" />
+                    )
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card className="bg-card text-card-foreground border-border">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-foreground">
+                  <BarChart3 className="h-5 w-5" />
+                  Candidates
+                </CardTitle>
+                <CardDescription className="text-muted-foreground">
+                  There are {election.candidates.length} candidates in this election.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {election.candidates.map((candidate) => (
+                    <div key={candidate.id} className="flex items-center gap-3">
+                      <Avatar className="h-10 w-10">
+                        <AvatarImage src={candidate.photo} alt={candidate.name} />
+                        <AvatarFallback>{candidate.name.charAt(0)}</AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <span className="font-medium text-foreground">{candidate.name}</span>
+                        <p className="text-sm text-muted-foreground">{candidate.campaign_slogan}</p>
+                      </div>
                     </div>
                   ))}
                 </div>
               </CardContent>
             </Card>
-          ) : null}
-
-          {/* Recent Activity */}
-          <Card className="bg-card text-card-foreground border-border">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-foreground">
-                <Clock className="h-5 w-5" />
-                Recent Activity
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {mockRecentActivity.map((activity, index) => (
-                  <div key={index} className="flex items-start gap-3">
-                    <div className="flex items-center justify-center w-2 h-2 rounded-full bg-primary mt-2" />
-                    <div className="flex-1 space-y-1">
-                      <p className="text-sm text-foreground">{activity.action}</p>
-                      <p className="text-xs text-muted-foreground">{activity.time}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+          )}
         </div>
 
         <div className="flex justify-end gap-2 pt-4">
