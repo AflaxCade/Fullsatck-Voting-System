@@ -55,8 +55,6 @@ import AddElectionModal from "@/components/AddElectionModal";
 import ElectionDetailsModal from "@/components/ElectionDetailsModal";
 import EditElectionModal from "@/components/EditElectionModal";
 import DeleteElectionDialog from "@/components/DeleteElectionDialog";
-import StartElectionDialog from "@/components/StartElectionDialog";
-import PauseElectionDialog from "@/components/PauseElectionDialog";
 import ExportResultsModal from "@/components/ExportResultsModal";
 import Pagination from "../components/Pagination";
 import useApi from "../hooks/useApi";
@@ -75,11 +73,10 @@ export default function Elections() {
 
   const [selectedElection, setSelectedElection] = useState(null);
   const [addElectionOpen, setAddElectionOpen] = useState(false);
-  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
-  const [editModalOpen, setEditModalOpen] = useState(false);
+  // const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+  // const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [startDialogOpen, setStartDialogOpen] = useState(false);
-  const [pauseDialogOpen, setPauseDialogOpen] = useState(false);
+
   const [exportModalOpen, setExportModalOpen] = useState(false);
 
   const { fetchElections } = useApi();
@@ -395,28 +392,6 @@ export default function Elections() {
                               <Edit className="mr-2 h-4 w-4" />
                               Edit Election
                             </DropdownMenuItem>
-                            {status === "Draft" && (
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  setSelectedElection(election);
-                                  setStartDialogOpen(true);
-                                }}
-                              >
-                                <Play className="mr-2 h-4 w-4" />
-                                Start Election
-                              </DropdownMenuItem>
-                            )}
-                            {status === "Active" && (
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  setSelectedElection(election);
-                                  setPauseDialogOpen(true);
-                                }}
-                              >
-                                <Pause className="mr-2 h-4 w-4" />
-                                Pause Election
-                              </DropdownMenuItem>
-                            )}
                             <DropdownMenuItem
                               onClick={() => {
                                 setSelectedElection(election);
@@ -469,7 +444,7 @@ export default function Elections() {
         onOpenChange={setAddElectionOpen}
       />
 
-      <ElectionDetailsModal
+      {/* <ElectionDetailsModal
         open={detailsModalOpen}
         onOpenChange={setDetailsModalOpen}
         election={selectedElection}
@@ -479,7 +454,7 @@ export default function Elections() {
         open={editModalOpen}
         onOpenChange={setEditModalOpen}
         election={selectedElection}
-      />
+      /> */}
 
       <DeleteElectionDialog
         open={deleteDialogOpen}
@@ -487,23 +462,11 @@ export default function Elections() {
         election={selectedElection}
       />
 
-      <StartElectionDialog
-        open={startDialogOpen}
-        onOpenChange={setStartDialogOpen}
-        election={selectedElection}
-      />
-
-      <PauseElectionDialog
-        open={pauseDialogOpen}
-        onOpenChange={setPauseDialogOpen}
-        election={selectedElection}
-      />
-
-      <ExportResultsModal
+      {/* <ExportResultsModal
         open={exportModalOpen}
         onOpenChange={setExportModalOpen}
         election={selectedElection}
-      />
+      /> */}
     </DashboardLayout>
   );
 }

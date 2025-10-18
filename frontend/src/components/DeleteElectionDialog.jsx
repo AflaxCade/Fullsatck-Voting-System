@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { AlertTriangle } from "lucide-react"
-
+import { format, parseISO, isBefore, isAfter } from "date-fns";
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -14,11 +14,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { toast } from "sonner";
+import axios from "axios";
+import { getValidAccessToken } from "../utils/tokenHelper";
 
 
 export default function DeleteElectionDialog({ open, onOpenChange, election }) {
-  const [loading, setLoading] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false);
   const [confirmText, setConfirmText] = useState("")
+  const apiUrl = import.meta.env.VITE_API_BASE_URL;
 
   const handleDelete = async () => {
     if (!election) return
@@ -28,22 +31,58 @@ export default function DeleteElectionDialog({ open, onOpenChange, election }) {
       return
     }
 
-    setLoading(true)
+    setIsDeleting(true)
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 2000))
+    try {
+      const tokens = await getValidAccessToken();
+      if (!tokens?.access) {
+        toast.error("Authentication error. Please log in again.");
+        setIsDeleting(false);
+        return;
+      }
 
-    toast.success(`${election.title} has been successfully deleted.`)
+      await axios.delete(`${apiUrl}/api/elections/${election.id}/`, {
+        headers: {
+          Authorization: `JWT ${tokens.access}`,
+        },
+      });
 
-    setLoading(false)
-    onOpenChange(false)
-    setConfirmText("")
+      toast.success(`Election "${election.election_type}" deleted successfully.`);
+    } catch (error) {
+      console.error("Error deleting election:", error);
+      toast.error(
+        typeof error.response?.data === "string"
+          ? error.response.data
+          : error.response?.data?.detail ||
+          Object.values(error.response?.data)?.[0]?.[0] ||
+          "Failed to delete election. Please try again."
+      );
+    } finally {
+      setIsDeleting(false)
+      onOpenChange(false)
+      setConfirmText("")
+    }
   }
 
   if (!election) return null
 
-  const hasVotes = election.totalVotes > 0
-  const isActive = election.status === "Active"
+  const totalVotes = election.candidates.reduce((acc, c) => acc + c.votes, 0);
+  const hasVotes = totalVotes > 0;
+  const isActive = election.is_active;
+
+  function getElectionStatus(election) {
+    const now = new Date();
+    const start = parseISO(election.start_date);
+    const end = parseISO(election.end_date);
+
+    if (isAfter(start, now)) {
+      return "Upcoming"   // hasn't started yet
+    }
+    if (isBefore(end, now)) {
+      return "Ended"  // already ended
+    }
+    return "Active"       // between start and end
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -61,20 +100,22 @@ export default function DeleteElectionDialog({ open, onOpenChange, election }) {
         <div className="flex-1 overflow-y-auto pr-2 space-y-4">
           {/* Election Info */}
           <div className="p-4 bg-muted/50 border border-border rounded-lg">
-            <h4 className="font-medium text-foreground">{election.title}</h4>
-            <p className="text-sm text-muted-foreground mt-1">{election.description}</p>
+            <h4 className="font-medium text-foreground">
+              {election.election_type} Election{" "}
+              {format(parseISO(election.start_date), "yyyy")}
+            </h4>
             <div className="mt-3 space-y-1 text-sm">
               <p className="text-foreground">
-                <span className="font-medium">Type:</span> {election.type}
+                <span className="font-medium">Type:</span> {election.election_type}
               </p>
               <p className="text-foreground">
-                <span className="font-medium">Status:</span> {election.status}
+                <span className="font-medium">Status:</span> {getElectionStatus(election)}
               </p>
               <p className="text-foreground">
-                <span className="font-medium">Total Votes:</span> {election.totalVotes.toLocaleString()}
+                <span className="font-medium">Total Votes:</span> {totalVotes.toLocaleString()}
               </p>
               <p className="text-foreground">
-                <span className="font-medium">Candidates:</span> {election.totalCandidates}
+                <span className="font-medium">Candidates:</span> {election.candidates.length}
               </p>
             </div>
           </div>
@@ -93,7 +134,7 @@ export default function DeleteElectionDialog({ open, onOpenChange, election }) {
             <Alert className="border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-900/20">
               <AlertTriangle className="h-4 w-4 text-orange-600 dark:text-orange-400" />
               <AlertDescription className="text-orange-800 dark:text-orange-200">
-                This election has {election.totalVotes.toLocaleString()} votes that will be permanently lost.
+                This election has {totalVotes.toLocaleString()} votes that will be permanently lost.
               </AlertDescription>
             </Alert>
           )}
@@ -136,9 +177,19 @@ export default function DeleteElectionDialog({ open, onOpenChange, election }) {
             type="button"
             variant="destructive"
             onClick={handleDelete}
-            disabled={loading || confirmText !== "DELETE"}
+            disabled={isDeleting || confirmText !== "DELETE"}
           >
-            {loading ? "Deleting..." : "Delete Election"}
+            {isDeleting ? (
+              <>
+                <svg className="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V4a4 4 0 00-4 4H4z"></path>
+                </svg>
+                Deleting Election...
+              </>
+            ) : (
+              "Delete Election"
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>
