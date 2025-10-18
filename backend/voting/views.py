@@ -2,6 +2,7 @@ from django.db.models import Q, Sum
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
+from django.db.models import OuterRef, Subquery, IntegerField
 from rest_framework import viewsets, views
 from rest_framework.filters import SearchFilter
 from rest_framework.response import Response
@@ -120,10 +121,19 @@ class ElectionViewSet(viewsets.ModelViewSet):
         return ElectionSerializer
 
     def get_queryset(self):
-        candidate_qs = Candidate.objects.annotate(vote_count=Count("vote"))
+        # Annotate candidates with vote_count for each election using Subquery
+        vote_count_subquery = Vote.objects.filter(
+            candidate=OuterRef('pk'),
+            election=OuterRef('elections__pk')
+        ).values('candidate').annotate(
+            count=Count('pk')
+        ).values('count')[:1]
+
         candidate_qs = Candidate.objects.only(
             "id", "name", "role", "campaign_slogan", "photo"
-        ).annotate(vote_count=Count("vote"))
+        ).annotate(
+            vote_count=Subquery(vote_count_subquery, output_field=IntegerField())
+        )
 
         if self.request.user.is_staff:
             return Election.objects.prefetch_related(
