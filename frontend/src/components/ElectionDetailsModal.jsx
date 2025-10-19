@@ -198,7 +198,6 @@ export default function ElectionDetailsModal({ open, onOpenChange, election }) {
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Close
           </Button>
-          <Button>Export Report</Button>
         </div>
       </DialogContent>
     </Dialog>
