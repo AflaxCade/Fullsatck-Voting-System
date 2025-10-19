@@ -75,7 +75,7 @@ export default function Elections() {
   const [selectedElection, setSelectedElection] = useState(null);
   const [addElectionOpen, setAddElectionOpen] = useState(false);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
-  // const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   const [exportModalOpen, setExportModalOpen] = useState(false);
@@ -111,6 +111,10 @@ export default function Elections() {
   const handleElectionAdded = () => {
     setRefetchTrigger((prev) => prev + 1);
     setCurrentPage(1);
+  };
+
+  const handleElectionUpdated = () => {
+    setRefetchTrigger((prev) => prev + 1);
   };
 
   const handleElectionDeleted = () => {
@@ -462,11 +466,12 @@ export default function Elections() {
         election={selectedElection}
       />
 
-      {/* <EditElectionModal
+      <EditElectionModal
         open={editModalOpen}
         onOpenChange={setEditModalOpen}
         election={selectedElection}
-      /> */}
+        onElectionUpdated={handleElectionUpdated}
+      />
 
       <DeleteElectionDialog
         open={deleteDialogOpen}
