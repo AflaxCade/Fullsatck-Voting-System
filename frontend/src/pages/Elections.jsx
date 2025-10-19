@@ -475,11 +475,11 @@ export default function Elections() {
         onElectionDeleted={handleElectionDeleted}
       />
 
-      {/* <ExportResultsModal
+      <ExportResultsModal
         open={exportModalOpen}
         onOpenChange={setExportModalOpen}
         election={selectedElection}
-      /> */}
+      />
     </DashboardLayout>
   );
 }
