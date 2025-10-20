@@ -54,6 +54,7 @@ import UserDetailsModal from "@/components/UserDetailsModal";
 import EditUserModal from "@/components/EditUserModal";
 import DeleteUserDialog from "@/components/DeleteUserDialog";
 import useApi from "../hooks/useApi";
+import useMeta from "../hooks/useMeta";
 
 function Users() {
   const [users, setUsers] = useState([]);
@@ -73,6 +74,11 @@ function Users() {
   const [editUserOpen, setEditUserOpen] = useState(false);
   const [deleteUserOpen, setDeleteUserOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
+
+  useMeta({
+      title: "Users",
+      description: "Manage user accounts, roles, and permissions.",
+  });
 
   const handleStatusChange = (value) => {
     setStatusFilter(value);
