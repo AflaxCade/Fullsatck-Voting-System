@@ -39,6 +39,11 @@ class ProfileViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAdminUser]
     pagination_class = DefaultPagination
 
+    filter_backends = [DjangoFilterBackend, SearchFilter]
+    filterset_fields = ["user__is_active", "role"]
+    search_fields = ["user__first_name", "user__last_name", "user__username", "user__email"]
+
+
     def create(self, request, *args, **kwargs):
         return Response(
             {

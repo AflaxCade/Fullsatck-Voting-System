@@ -57,9 +57,19 @@ const useApi = () => {
     }
   };
 
-  const fetchUsers = async (page = 1) => {
+  const fetchUsers = async (page = 1, filters = {}) => {
     try {
-      const res = await axios.get(`/api/profiles/?page=${page}`);
+      const params = new URLSearchParams({ page });
+      if (filters.user__is_active !== undefined) {
+        params.append('user__is_active', filters.user__is_active);
+      }
+      if (filters.search) {
+        params.append('search', filters.search);
+      }
+      if (filters.role) {
+        params.append('role', filters.role);
+      }
+      const res = await axios.get(`/api/profiles/?${params.toString()}`);
       return res.data;
     } catch (error) {
       console.error('Failed to fetch users:', error);

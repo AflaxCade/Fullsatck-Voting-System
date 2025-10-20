@@ -1,4 +1,4 @@
-import { useState, useEffect, use } from "react";
+import { useState, useEffect } from "react";
 import {
   Plus,
   MoreHorizontal,
@@ -11,6 +11,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { format } from "date-fns";
+import useDebounce from '../hooks/useDebounce';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -52,7 +53,6 @@ import AddUserModal from "@/components/AddUserModal";
 import UserDetailsModal from "@/components/UserDetailsModal";
 import EditUserModal from "@/components/EditUserModal";
 import DeleteUserDialog from "@/components/DeleteUserDialog";
-import { usersData } from "../data/dummy"; // Import mock data
 import useApi from "../hooks/useApi";
 
 function Users() {
@@ -61,6 +61,7 @@ function Users() {
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [totalUsers, setTotalUsers] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearchTerm = useDebounce(searchTerm, 1000);
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [isLoading, setIsLoading] = useState(false);
@@ -73,11 +74,33 @@ function Users() {
   const [deleteUserOpen, setDeleteUserOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
 
-useEffect(() => {
+  const handleStatusChange = (value) => {
+    setStatusFilter(value);
+    setCurrentPage(1);
+  };
+
+  const handleRoleChange = (value) => {
+    setRoleFilter(value);
+    setCurrentPage(1);
+  };
+
+  useEffect(() => {
     const getUsers = async () => {
       setIsLoading(true);
       try {
-        const data = await fetchUsers(currentPage);
+        const filters = {};
+        if (statusFilter === 'active') {
+          filters.user__is_active = true;
+        } else if (statusFilter === 'inactive') {
+          filters.user__is_active = false;
+        }
+        if (debouncedSearchTerm) {
+          filters.search = debouncedSearchTerm;
+        }
+        if (roleFilter !== 'all') {
+          filters.role = roleFilter;
+        }
+        const data = await fetchUsers(currentPage, filters);
         setUsers(data.results);
         setTotalUsers(data.count);
       } catch (error) {
@@ -88,24 +111,7 @@ useEffect(() => {
     };
 
     getUsers();
-  }, [currentPage]);
-
-  // Get unique roles for filter
-  const uniqueRoles = Array.from(new Set(usersData.map((u) => u.role)));
-
-  // Filter users
-  const filteredUsers = usersData.filter((user) => {
-    const matchesSearch =
-      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.role.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRole = roleFilter === "all" || user.role === roleFilter;
-    const matchesStatus =
-      statusFilter === "all" ||
-      user.status.toLowerCase() === statusFilter.toLowerCase();
-
-    return matchesSearch && matchesRole && matchesStatus;
-  });
+  }, [currentPage, debouncedSearchTerm, statusFilter, roleFilter]);
 
   // Pagination
   const totalPages = Math.ceil(totalUsers / itemsPerPage);
@@ -166,7 +172,7 @@ useEffect(() => {
   };
 
   const LoadingSkeleton = () => (
-    <DashboardLayout searchPlaceholder="Search users...">
+    <DashboardLayout searchPlaceholder="Search users by username, email or full name...">
       {/* Header skeleton */}
       <div className="flex items-center justify-between">
         <div className="space-y-2">
@@ -248,7 +254,7 @@ useEffect(() => {
 
   return (
     <DashboardLayout
-      searchPlaceholder="Search users..."
+      searchPlaceholder="Search users by username, email or full name..."
       searchValue={searchTerm}
       onSearchChange={setSearchTerm}
     >
@@ -276,20 +282,17 @@ useEffect(() => {
               </CardDescription>
             </div>
             <div className="flex flex-col space-y-2 sm:flex-row sm:items-center sm:space-y-0 sm:space-x-2">
-              <Select value={roleFilter} onValueChange={setRoleFilter}>
+              <Select value={roleFilter} onValueChange={handleRoleChange}>
                 <SelectTrigger className="w-full sm:w-40">
                   <SelectValue placeholder="Role" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Roles</SelectItem>
-                  {uniqueRoles.map((role) => (
-                    <SelectItem key={role} value={role}>
-                      {role}
-                    </SelectItem>
-                  ))}
+                  <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="voter">Voter</SelectItem>
                 </SelectContent>
               </Select>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <Select value={statusFilter} onValueChange={handleStatusChange}>
                 <SelectTrigger className="w-full sm:w-32">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
@@ -343,7 +346,7 @@ useEffect(() => {
                       </div>
                     </TableCell>
                     <TableCell className="min-w-[230px]">
-                      <div className="font-medium">{user.first_name} {user.last_name} Abdirahman</div>
+                      <div className="font-medium">{user.first_name} {user.last_name}</div>
                     </TableCell>
                     <TableCell className="min-w-[250px]">
                       <div className="font-medium">{user.email}</div>
@@ -358,7 +361,7 @@ useEffect(() => {
                       <div className="flex items-center gap-2">
                         <Calendar className="h-4 w-4 text-muted-foreground" />
                         <span className="text-sm">
-                          {format(user.date_joined, "MMM dd, yyyy")}
+                          {format(new Date(user.date_joined), "MMM dd, yyyy")}
                         </span>
                       </div>
                     </TableCell>
@@ -427,17 +430,17 @@ useEffect(() => {
         user={selectedUser}
       />
 
-      <EditUserModal
+      {/* <EditUserModal
         open={editUserOpen}
         onOpenChange={setEditUserOpen}
         user={selectedUser}
-      />
+      /> */}
 
-      <DeleteUserDialog
+      {/* <DeleteUserDialog
         open={deleteUserOpen}
         onOpenChange={setDeleteUserOpen}
         user={selectedUser}
-      />
+      /> */}
     </DashboardLayout>
   );
 }
