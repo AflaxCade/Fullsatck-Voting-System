@@ -1,19 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect, use } from "react";
 import {
-  Users as UsersIcon,
   Plus,
   MoreHorizontal,
   Edit,
   Trash2,
   Eye,
-  Shield,
   ShieldCheck,
   UserCheck,
   UserX,
-  Mail,
-  Phone,
   Calendar,
-  Download,
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -55,28 +50,44 @@ import DashboardLayout from "@/components/DashboardLayout";
 import AddUserModal from "@/components/AddUserModal";
 import UserDetailsModal from "@/components/UserDetailsModal";
 import EditUserModal from "@/components/EditUserModal";
-import SendMessageModal from "@/components/SendMessageModal";
 import DeleteUserDialog from "@/components/DeleteUserDialog";
-import SuspendUserDialog from "@/components/SuspendUserDialog";
-import ExportUsersDropdown from "@/components/ExportUsersDropdown";
 import { usersData } from "../data/dummy"; // Import mock data
+import useApi from "../hooks/useApi";
 
 function Users() {
+  const [users, setUsers] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [totalUsers, setTotalUsers] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [isLoading, setIsLoading] = useState(false);
+  const { fetchUsers } = useApi();
 
   // Modal states
   const [addUserOpen, setAddUserOpen] = useState(false);
   const [userDetailsOpen, setUserDetailsOpen] = useState(false);
   const [editUserOpen, setEditUserOpen] = useState(false);
-  const [sendMessageOpen, setSendMessageOpen] = useState(false);
   const [deleteUserOpen, setDeleteUserOpen] = useState(false);
-  const [suspendUserOpen, setSuspendUserOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
-  const [suspendAction, setSuspendAction] = useState("suspend");
+
+useEffect(() => {
+    const getUsers = async () => {
+      setIsLoading(true);
+      try {
+        const data = await fetchUsers(currentPage);
+        setUsers(data.results);
+        setTotalUsers(data.count);
+      } catch (error) {
+        console.error("Error fetching users:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    getUsers();
+  }, [currentPage]);
 
   // Get unique roles for filter
   const uniqueRoles = Array.from(new Set(usersData.map((u) => u.role)));
@@ -96,10 +107,8 @@ function Users() {
   });
 
   // Pagination
-  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+  const totalPages = Math.ceil(totalUsers / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentUsers = filteredUsers.slice(startIndex, endIndex);
 
   const getStatusBadge = (status) => {
     switch (status) {
@@ -131,36 +140,19 @@ function Users() {
 
   const getRoleBadge = (role) => {
     switch (role) {
-      case "Super Admin":
+      case "admin":
         return (
           <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300">
             <ShieldCheck className="mr-1 h-3 w-3" />
-            Super Admin
-          </Badge>
-        );
-      case "Admin":
-        return (
-          <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
-            <Shield className="mr-1 h-3 w-3" />
             Admin
           </Badge>
         );
-      case "Election Manager":
+      case "voter":
         return (
-          <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300">
-            Election Manager
+          <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+            Voter
           </Badge>
         );
-      case "Moderator":
-        return (
-          <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">
-            Moderator
-          </Badge>
-        );
-      case "Voter":
-        return <Badge variant="outline">Voter</Badge>;
-      default:
-        return <Badge variant="outline">{role}</Badge>;
     }
   };
 
@@ -174,20 +166,9 @@ function Users() {
     setEditUserOpen(true);
   };
 
-  const handleSendMessage = (user) => {
-    setSelectedUser(user);
-    setSendMessageOpen(true);
-  };
-
   const handleDeleteUser = (user) => {
     setSelectedUser(user);
     setDeleteUserOpen(true);
-  };
-
-  const handleSuspendUser = (user, action) => {
-    setSelectedUser(user);
-    setSuspendAction(action);
-    setSuspendUserOpen(true);
   };
 
   return (
@@ -209,75 +190,6 @@ function Users() {
         </Button>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-            <UsersIcon className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{usersData.length}</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+12</span> from last month
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Users</CardTitle>
-            <UserCheck className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {usersData.filter((u) => u.status === "Active").length}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {(
-                (usersData.filter((u) => u.status === "Active").length /
-                  usersData.length) *
-                100
-              ).toFixed(1)}
-              % of total
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Admins</CardTitle>
-            <Shield className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {
-                usersData.filter(
-                  (u) =>
-                    u.role.includes("Admin") || u.role === "Election Manager"
-                ).length
-              }
-            </div>
-            <p className="text-xs text-muted-foreground">
-              System administrators
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Voters</CardTitle>
-            <UsersIcon className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {usersData.filter((u) => u.role === "Voter").length}
-            </div>
-            <p className="text-xs text-muted-foreground">Registered voters</p>
-          </CardContent>
-        </Card>
-      </div>
-
       {/* Users Table */}
       <Card>
         <CardHeader>
@@ -289,7 +201,6 @@ function Users() {
               </CardDescription>
             </div>
             <div className="flex flex-col space-y-2 sm:flex-row sm:items-center sm:space-y-0 sm:space-x-2">
-              <ExportUsersDropdown users={filteredUsers} />
               <Select value={roleFilter} onValueChange={setRoleFilter}>
                 <SelectTrigger className="w-full sm:w-40">
                   <SelectValue placeholder="Role" />
@@ -311,7 +222,6 @@ function Users() {
                   <SelectItem value="all">All Status</SelectItem>
                   <SelectItem value="active">Active</SelectItem>
                   <SelectItem value="inactive">Inactive</SelectItem>
-                  <SelectItem value="suspended">Suspended</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -322,74 +232,58 @@ function Users() {
             <Table className="min-w-full">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="min-w-[250px]">User</TableHead>
-                  <TableHead className="min-w-[120px]">Role</TableHead>
-                  <TableHead className="min-w-[100px]">Status</TableHead>
-                  <TableHead className="min-w-[120px]">Last Login</TableHead>
-                  <TableHead className="min-w-[100px]">Votes Cast</TableHead>
+                  <TableHead className="min-w-[80px]">ID</TableHead>
+                  <TableHead className="min-w-[100px]">User Name</TableHead>
+                  <TableHead className="min-w-[230px]">Full Name</TableHead>
+                  <TableHead className="min-w-[250px]">Email</TableHead>
+                  <TableHead className="min-w-[80px]">Role</TableHead>
+                  <TableHead className="min-w-[80px]">Status</TableHead>
                   <TableHead className="min-w-[120px]">Join Date</TableHead>
                   <TableHead className="w-[70px]">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {currentUsers.map((user) => (
+                {users.map((user) => (
                   <TableRow key={user.id}>
-                    <TableCell className="min-w-[250px]">
+                    <TableCell className="min-w-[80px]">
+                      <div className="text-sm font-medium text-muted-foreground">{user.id}</div>
+                    </TableCell>
+                    <TableCell className="min-w-[100px]">
                       <div className="flex items-center gap-3">
-                        <Avatar className="h-10 w-10">
+                        <Avatar className="h-8 w-8">
                           <AvatarImage
-                            src={user.avatar || "/placeholder.svg"}
-                            alt={user.name}
+                            src={user.profile_picture}
+                            alt={user.username}
                           />
                           <AvatarFallback>
-                            {user.name
+                            {user.username
                               .split(" ")
                               .map((n) => n[0])
                               .join("")}
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <div className="font-medium">{user.name}</div>
-                          <div className="text-sm text-muted-foreground flex items-center gap-1">
-                            <Mail className="h-3 w-3" />
-                            {user.email}
-                          </div>
-                          <div className="text-sm text-muted-foreground flex items-center gap-1">
-                            <Phone className="h-3 w-3" />
-                            {user.phone}
-                          </div>
+                          <div className="font-medium">{user.username}</div>
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="min-w-[120px]">
+                    <TableCell className="min-w-[230px]">
+                      <div className="font-medium">{user.first_name} {user.last_name} Abdirahman</div>
+                    </TableCell>
+                    <TableCell className="min-w-[250px]">
+                      <div className="font-medium">{user.email}</div>
+                    </TableCell>
+                    <TableCell className="min-w-[80px]">
                       {getRoleBadge(user.role)}
                     </TableCell>
-                    <TableCell className="min-w-[100px]">
-                      {getStatusBadge(user.status)}
-                    </TableCell>
-                    <TableCell className="min-w-[120px]">
-                      <div className="text-sm">
-                        <div>{format(user.lastLogin, "MMM dd, yyyy")}</div>
-                        <div className="text-muted-foreground">
-                          {format(user.lastLogin, "h:mm a")}
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="min-w-[100px]">
-                      <div className="text-center">
-                        <div className="font-medium">{user.votesCount}</div>
-                        {user.electionsManaged > 0 && (
-                          <div className="text-xs text-muted-foreground">
-                            {user.electionsManaged} managed
-                          </div>
-                        )}
-                      </div>
+                    <TableCell className="min-w-[80px]">
+                      {getStatusBadge(user.is_active ? "Active" : "Inactive")}
                     </TableCell>
                     <TableCell className="min-w-[120px]">
                       <div className="flex items-center gap-2">
                         <Calendar className="h-4 w-4 text-muted-foreground" />
                         <span className="text-sm">
-                          {format(user.joinDate, "MMM dd, yyyy")}
+                          {format(user.date_joined, "MMM dd, yyyy")}
                         </span>
                       </div>
                     </TableCell>
@@ -414,30 +308,6 @@ function Users() {
                             <Edit className="mr-2 h-4 w-4" />
                             Edit User
                           </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => handleSendMessage(user)}
-                          >
-                            <Mail className="mr-2 h-4 w-4" />
-                            Send Message
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          {user.status === "Active" ? (
-                            <DropdownMenuItem
-                              onClick={() => handleSuspendUser(user, "suspend")}
-                            >
-                              <UserX className="mr-2 h-4 w-4" />
-                              Suspend User
-                            </DropdownMenuItem>
-                          ) : (
-                            <DropdownMenuItem
-                              onClick={() =>
-                                handleSuspendUser(user, "activate")
-                              }
-                            >
-                              <UserCheck className="mr-2 h-4 w-4" />
-                              Activate User
-                            </DropdownMenuItem>
-                          )}
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             className="text-red-600"
@@ -458,22 +328,17 @@ function Users() {
           {/* Results info */}
           <div className="flex items-center justify-between space-x-2 py-4">
             <div className="text-sm text-muted-foreground">
-              Showing {startIndex + 1} to{" "}
-              {Math.min(endIndex, filteredUsers.length)} of{" "}
-              {filteredUsers.length} users
-              {filteredUsers.length !== usersData.length && (
-                <span> (filtered from {usersData.length} total)</span>
-              )}
+              Showing {totalUsers > 0 ? startIndex + 1 : 0} to{" "}
+              {startIndex + users.length} of {totalUsers} users
             </div>
           </div>
+
 
           {/* Pagination */}
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
             onPageChange={setCurrentPage}
-            itemsPerPage={itemsPerPage}
-            onItemsPerPageChange={setItemsPerPage}
           />
         </CardContent>
       </Card>
@@ -493,23 +358,10 @@ function Users() {
         user={selectedUser}
       />
 
-      <SendMessageModal
-        open={sendMessageOpen}
-        onOpenChange={setSendMessageOpen}
-        user={selectedUser}
-      />
-
       <DeleteUserDialog
         open={deleteUserOpen}
         onOpenChange={setDeleteUserOpen}
         user={selectedUser}
-      />
-
-      <SuspendUserDialog
-        open={suspendUserOpen}
-        onOpenChange={setSuspendUserOpen}
-        user={selectedUser}
-        action={suspendAction}
       />
     </DashboardLayout>
   );
