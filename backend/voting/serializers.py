@@ -46,6 +46,7 @@ class ProfileSerializer(serializers.ModelSerializer):
     address = serializers.CharField(source="user.address", required=False, allow_blank=True)
     phone = serializers.CharField(source="user.phone", required=False, allow_blank=True)
     date_joined = serializers.DateTimeField(source="user.date_joined", read_only=True)
+    is_active = serializers.BooleanField(source="user.is_active", required=False)
 
     class Meta:
         model = Profile
@@ -61,21 +62,38 @@ class ProfileSerializer(serializers.ModelSerializer):
             "phone",
             "profile_picture",
             "date_joined",
+            "is_active",
         ]
         read_only_fields = ["role"]
 
     def update(self, instance, validated_data):
-        user_data = validated_data.pop('user', {})
+        user_data = validated_data.pop("user", {})
         user = instance.user
+        request = self.context.get("request")
 
-        new_username = user_data.get('username')
-        
+        new_username = user_data.get("username")
+
         if new_username and new_username != user.username:
             if User.objects.filter(username=new_username).exclude(id=user.id).exists():
-                raise serializers.ValidationError({"username": "This username is already taken."})
+                raise serializers.ValidationError(
+                    {"username": "This username is already taken."}
+                )
 
         # Update fields safely
-        for field in ['username', 'first_name', 'last_name', 'email', 'address', 'phone']:
+        fields_to_update = [
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+            "address",
+            "phone",
+        ]
+
+        # Only allow admins to update 'is_active'
+        if request and request.user.is_staff:
+            fields_to_update.append("is_active")
+
+        for field in fields_to_update:
             if field in user_data:
                 setattr(user, field, user_data[field])
 
