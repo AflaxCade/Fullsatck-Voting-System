@@ -45,6 +45,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import Pagination from "@/components/Pagination";
 import DashboardLayout from "@/components/DashboardLayout";
 import AddUserModal from "@/components/AddUserModal";
@@ -126,13 +127,6 @@ useEffect(() => {
             Inactive
           </Badge>
         );
-      case "Suspended":
-        return (
-          <Badge className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">
-            <UserX className="mr-1 h-3 w-3" />
-            Suspended
-          </Badge>
-        );
       default:
         return <Badge variant="secondary">{status}</Badge>;
     }
@@ -170,6 +164,87 @@ useEffect(() => {
     setSelectedUser(user);
     setDeleteUserOpen(true);
   };
+
+  const LoadingSkeleton = () => (
+    <DashboardLayout searchPlaceholder="Search users...">
+      {/* Header skeleton */}
+      <div className="flex items-center justify-between">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-4 w-96" />
+        </div>
+        <Skeleton className="h-10 w-32" />
+      </div>
+
+      {/* Table skeleton */}
+      <Card>
+        <CardHeader>
+          <div className="flex flex-col space-y-4 lg:flex-row lg:items-center lg:justify-between lg:space-y-0">
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-32" />
+              <Skeleton className="h-4 w-64" />
+            </div>
+            <div className="flex space-x-2">
+              <Skeleton className="h-9 w-40" />
+              <Skeleton className="h-9 w-32" />
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  {Array.from({ length: 8 }).map((_, i) => (
+                    <TableHead key={i}>
+                      <Skeleton className="h-4 w-20" />
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {Array.from({ length: 10 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell>
+                      <Skeleton className="h-4 w-10" />
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Skeleton className="h-8 w-8 rounded-full" />
+                        <Skeleton className="h-4 w-24" />
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-32" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-40" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-6 w-16" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-6 w-16" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-24" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-8 w-8" />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </DashboardLayout>
+  )
+
+  if (isLoading) {
+    return <LoadingSkeleton />
+  }
 
   return (
     <DashboardLayout
@@ -238,7 +313,7 @@ useEffect(() => {
                   <TableHead className="min-w-[250px]">Email</TableHead>
                   <TableHead className="min-w-[80px]">Role</TableHead>
                   <TableHead className="min-w-[80px]">Status</TableHead>
-                  <TableHead className="min-w-[120px]">Join Date</TableHead>
+                  <TableHead className="min-w-[150px]">Join Date</TableHead>
                   <TableHead className="w-[70px]">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -279,7 +354,7 @@ useEffect(() => {
                     <TableCell className="min-w-[80px]">
                       {getStatusBadge(user.is_active ? "Active" : "Inactive")}
                     </TableCell>
-                    <TableCell className="min-w-[120px]">
+                    <TableCell className="min-w-[150px]">
                       <div className="flex items-center gap-2">
                         <Calendar className="h-4 w-4 text-muted-foreground" />
                         <span className="text-sm">
