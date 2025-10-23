@@ -38,7 +38,7 @@ export default function UserDetailsModal({ open, onOpenChange, user }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto bg-background text-foreground">
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-background text-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-foreground">
             <Eye className="h-5 w-5" />
@@ -98,7 +98,7 @@ export default function UserDetailsModal({ open, onOpenChange, user }) {
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <span className="text-sm font-medium text-foreground">User ID:</span>
-                  <span className="text-sm text-muted-foreground">#{user.id}</span>
+                  <span className="text-sm text-muted-foreground">#{user.user_id}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm font-medium text-foreground">Status:</span>

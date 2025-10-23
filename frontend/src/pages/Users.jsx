@@ -66,6 +66,7 @@ function Users() {
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [isLoading, setIsLoading] = useState(false);
+  const [refetchTrigger, setRefetchTrigger] = useState(0);
   const { fetchUsers } = useApi();
 
   // Modal states
@@ -79,6 +80,11 @@ function Users() {
       title: "Users",
       description: "Manage user accounts, roles, and permissions.",
   });
+
+  const handleUserDeleted = () => {
+    setRefetchTrigger((prev) => prev + 1);
+    setCurrentPage(1);
+  };
 
   const handleStatusChange = (value) => {
     setStatusFilter(value);
@@ -117,7 +123,7 @@ function Users() {
     };
 
     getUsers();
-  }, [currentPage, debouncedSearchTerm, statusFilter, roleFilter]);
+  }, [currentPage, debouncedSearchTerm, statusFilter, roleFilter, refetchTrigger]);
 
   // Pagination
   const totalPages = Math.ceil(totalUsers / itemsPerPage);
@@ -328,9 +334,9 @@ function Users() {
               </TableHeader>
               <TableBody>
                 {users.map((user) => (
-                  <TableRow key={user.id}>
+                  <TableRow key={user.user_id}>
                     <TableCell className="min-w-[80px]">
-                      <div className="text-sm font-medium text-muted-foreground">{user.id}</div>
+                      <div className="text-sm font-medium text-muted-foreground">{user.user_id}</div>
                     </TableCell>
                     <TableCell className="min-w-[100px]">
                       <div className="flex items-center gap-3">
@@ -442,11 +448,12 @@ function Users() {
         user={selectedUser}
       /> */}
 
-      {/* <DeleteUserDialog
+      <DeleteUserDialog
         open={deleteUserOpen}
         onOpenChange={setDeleteUserOpen}
         user={selectedUser}
-      /> */}
+        onUserDeleted={handleUserDeleted}
+      />
     </DashboardLayout>
   );
 }

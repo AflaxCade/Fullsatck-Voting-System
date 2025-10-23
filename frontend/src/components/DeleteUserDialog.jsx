@@ -1,6 +1,6 @@
-import { useState } from "react"
-import { Trash2, AlertTriangle } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { useState } from "react";
+import { Trash2, AlertTriangle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -8,40 +8,62 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
+import axios from "axios";
+import { getValidAccessToken } from "../utils/tokenHelper";
 
-export default function DeleteUserDialog({ open, onOpenChange, user }) {
-  const [isLoading, setIsLoading] = useState(false)
-  const [confirmText, setConfirmText] = useState("")
+export default function DeleteUserDialog({ open, onOpenChange, user, onUserDeleted }) {
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
+  const apiUrl = import.meta.env.VITE_API_BASE_URL;
 
   const handleDelete = async () => {
+    if (!user) return;
+
     if (confirmText !== "DELETE") {
-      toast.error("Please type DELETE to confirm")
-      return
+      toast.error("Please type 'DELETE' to confirm.");
+      return;
     }
 
-    setIsLoading(true)
+    setIsDeleting(true);
 
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      const tokens = await getValidAccessToken();
+      if (!tokens?.access) {
+        toast.error("Authentication error. Please log in again.");
+        setIsDeleting(false);
+        return;
+      }
 
-      toast.success(`User ${user?.name} has been permanently deleted.`)
+      await axios.delete(`${apiUrl}/api/users/${user.user_id}/`, {
+        headers: {
+          Authorization: `JWT ${tokens.access}`,
+        },
+      });
 
-      onOpenChange(false)
-      setConfirmText("")
+      toast.success(`User "${user.username}" deleted successfully.`);
+      if (onUserDeleted) onUserDeleted();
     } catch (error) {
-      toast.error("Failed to delete user. Please try again.")
+      console.error("Error deleting user:", error);
+      toast.error(
+        typeof error.response?.data === "string"
+          ? error.response.data
+          : error.response?.data?.detail ||
+          Object.values(error.response?.data)?.[0]?.[0] ||
+          "Failed to delete user. Please try again."
+      );
     } finally {
-      setIsLoading(false)
+      setIsDeleting(false);
+      onOpenChange(false);
+      setConfirmText("");
     }
-  }
+  };
 
-  if (!user) return null
+  if (!user) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -73,7 +95,7 @@ export default function DeleteUserDialog({ open, onOpenChange, user }) {
             <div className="font-medium text-foreground">User to be deleted:</div>
             <div className="text-sm text-muted-foreground mt-1 space-y-1">
               <div>
-                <strong className="text-foreground">Name:</strong> {user.name}
+                <strong className="text-foreground">Username:</strong> {user.username}
               </div>
               <div>
                 <strong className="text-foreground">Email:</strong> {user.email}
@@ -81,14 +103,6 @@ export default function DeleteUserDialog({ open, onOpenChange, user }) {
               <div>
                 <strong className="text-foreground">Role:</strong> {user.role}
               </div>
-              <div>
-                <strong className="text-foreground">Votes Cast:</strong> {user.votesCount}
-              </div>
-              {user.electionsManaged > 0 && (
-                <div>
-                  <strong className="text-foreground">Elections Managed:</strong> {user.electionsManaged}
-                </div>
-              )}
             </div>
           </div>
 
@@ -111,8 +125,8 @@ export default function DeleteUserDialog({ open, onOpenChange, user }) {
             type="button"
             variant="outline"
             onClick={() => {
-              onOpenChange(false)
-              setConfirmText("")
+              onOpenChange(false);
+              setConfirmText("");
             }}
           >
             Cancel
@@ -121,12 +135,22 @@ export default function DeleteUserDialog({ open, onOpenChange, user }) {
             type="button"
             variant="destructive"
             onClick={handleDelete}
-            disabled={isLoading || confirmText !== "DELETE"}
+            disabled={isDeleting || confirmText !== "DELETE"}
           >
-            {isLoading ? "Deleting..." : "Delete User"}
+            {isDeleting ? (
+              <>
+                <svg className="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V4a4 4 0 00-4 4H4z"></path>
+                </svg>
+                Deleting User...
+              </>
+            ) : (
+              "Delete User"
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
