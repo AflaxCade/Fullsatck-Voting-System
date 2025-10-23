@@ -1,8 +1,6 @@
-import React from "react"
-
-import { useState, useEffect } from "react"
-import { Edit, Eye, EyeOff } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { useState, useEffect } from "react";
+import { Edit, Upload } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,66 +8,112 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { Switch } from "@/components/ui/switch"
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
+import axios from "axios";
+import { getValidAccessToken } from "../utils/tokenHelper";
 
-
-export default function EditUserModal({ open, onOpenChange, user }) {
-  const [isLoading, setIsLoading] = useState(false)
-  const [showPassword, setShowPassword] = useState(false)
+export default function EditUserModal({ open, onOpenChange, user, onUserUpdated }) {
+  const apiUrl = import.meta.env.VITE_API_BASE_URL;
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
+    username: "",
+    first_name: "",
+    last_name: "",
     email: "",
+    address: "",
     phone: "",
-    password: "",
-    role: "",
-    status: "",
-    isActive: true,
-    notes: "",
-  })
+    is_active: true,
+  });
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
 
   useEffect(() => {
     if (user) {
-      const [firstName, ...lastNameParts] = user.name.split(" ")
       setFormData({
-        firstName: firstName || "",
-        lastName: lastNameParts.join(" ") || "",
-        email: user.email,
-        phone: user.phone,
-        password: "",
-        role: user.role,
-        status: user.status,
-        isActive: user.status === "Active",
-        notes: "",
-      })
+        username: user.username || "",
+        first_name: user.first_name || "",
+        last_name: user.last_name || "",
+        email: user.email || "",
+        address: user.address || "",
+        phone: user.phone || "",
+        is_active: user.is_active,
+      });
+      setAvatarPreview(user.profile_picture || "");
+      setAvatarFile(null);
     }
-  }, [user])
+  }, [user]);
+
+  const handleInputChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleAvatarUpload = (event) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setAvatarFile(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setAvatarPreview(e.target?.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setIsLoading(true)
+    e.preventDefault();
+    if (!user) return;
 
+    setIsLoading(true);
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      const tokens = await getValidAccessToken();
+      if (!tokens?.access) {
+        toast.error("Authentication error. Please log in again.");
+        setIsLoading(false);
+        return;
+      }
 
-      toast.success(`User ${formData.firstName} ${formData.lastName} has been updated successfully.`)
+      const data = new FormData();
+      // Append all form data
+      for (const key in formData) {
+        data.append(key, formData[key]);
+      }
+      if (avatarFile) {
+        data.append("profile_picture", avatarFile);
+      }
 
-      onOpenChange(false)
+      const response = await axios.patch(`${apiUrl}/api/profiles/${user.id}/`, data, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: `JWT ${tokens.access}`,
+        },
+      });
+
+      toast.success("User updated successfully!");
+      if (onUserUpdated) {
+        onUserUpdated(response.data);
+      }
+      onOpenChange(false);
     } catch (error) {
-      toast.error("An error occurred while updating the user. Please try again.")
+      console.error("Error updating user:", error);
+      toast.error(
+        typeof error.response?.data === "string"
+          ? error.response.data
+          : error.response?.data?.detail ||
+          Object.values(error.response?.data)?.[0]?.[0] ||
+          "Failed to update user. Please check the form and try again."
+      );
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
-  if (!user) return null
+  if (!user) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -80,168 +124,110 @@ export default function EditUserModal({ open, onOpenChange, user }) {
             Edit User
           </DialogTitle>
           <DialogDescription className="text-muted-foreground">
-            Update user information and settings for {user.name}.
+            Update user information for {user.first_name} {user.last_name}.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="flex items-center gap-6">
+            <div className="flex flex-col items-center space-y-2">
+              <Avatar className="h-24 w-24">
+                <AvatarImage src={avatarPreview} alt="User avatar" />
+                <AvatarFallback>
+                  {(formData.first_name?.[0] || "") + (formData.last_name?.[0] || "")}
+                </AvatarFallback>
+              </Avatar>
+              <Label htmlFor="avatar-upload-edit" className="cursor-pointer">
+                <Button type="button" variant="outline" size="sm" asChild>
+                  <span>
+                    <Upload className="mr-2 h-4 w-4" />
+                    Change Photo
+                  </span>
+                </Button>
+              </Label>
+              <Input
+                id="avatar-upload-edit"
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleAvatarUpload}
+              />
+            </div>
+            <div className="flex-1 grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="first_name">First Name *</Label>
+                <Input
+                  id="first_name"
+                  value={formData.first_name}
+                  onChange={(e) => handleInputChange("first_name", e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="last_name">Last Name *</Label>
+                <Input
+                  id="last_name"
+                  value={formData.last_name}
+                  onChange={(e) => handleInputChange("last_name", e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="firstName" className="text-foreground">
-                First Name *
-              </Label>
+              <Label htmlFor="username">Username *</Label>
               <Input
-                id="firstName"
-                value={formData.firstName}
-                onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                id="username"
+                value={formData.username}
+                onChange={(e) => handleInputChange("username", e.target.value)}
                 required
-                className="bg-background text-foreground border-input placeholder:text-muted-foreground"
-                placeholder="Enter first name"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lastName" className="text-foreground">
-                Last Name *
-              </Label>
+              <Label htmlFor="email">Email Address *</Label>
               <Input
-                id="lastName"
-                value={formData.lastName}
-                onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                id="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => handleInputChange("email", e.target.value)}
                 required
-                className="bg-background text-foreground border-input placeholder:text-muted-foreground"
-                placeholder="Enter last name"
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-foreground">
-              Email Address *
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              required
-              className="bg-background text-foreground border-input placeholder:text-muted-foreground"
-              placeholder="Enter email address"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="phone" className="text-foreground">
-              Phone Number
-            </Label>
+            <Label htmlFor="phone">Phone Number</Label>
             <Input
               id="phone"
               type="tel"
               value={formData.phone}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-              placeholder="+1 (555) 123-4567"
-              className="bg-background text-foreground border-input placeholder:text-muted-foreground"
+              onChange={(e) => handleInputChange("phone", e.target.value)}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password" className="text-foreground">
-              New Password (Leave blank to keep current)
-            </Label>
-            <div className="relative">
-              <Input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                placeholder="Enter new password"
-                className="bg-background text-foreground border-input placeholder:text-muted-foreground pr-10"
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-muted-foreground hover:text-foreground"
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </Button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="role" className="text-foreground">
-                Role *
-              </Label>
-              <Select value={formData.role} onValueChange={(value) => setFormData({ ...formData, role: value })}>
-                <SelectTrigger className="bg-background text-foreground border-input">
-                  <SelectValue placeholder="Select role" />
-                </SelectTrigger>
-                <SelectContent className="bg-background border-input">
-                  <SelectItem value="Super Admin" className="text-foreground hover:bg-accent">
-                    Super Admin
-                  </SelectItem>
-                  <SelectItem value="Admin" className="text-foreground hover:bg-accent">
-                    Admin
-                  </SelectItem>
-                  <SelectItem value="Election Manager" className="text-foreground hover:bg-accent">
-                    Election Manager
-                  </SelectItem>
-                  <SelectItem value="Moderator" className="text-foreground hover:bg-accent">
-                    Moderator
-                  </SelectItem>
-                  <SelectItem value="Voter" className="text-foreground hover:bg-accent">
-                    Voter
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="status" className="text-foreground">
-                Status
-              </Label>
-              <Select value={formData.status} onValueChange={(value) => setFormData({ ...formData, status: value })}>
-                <SelectTrigger className="bg-background text-foreground border-input">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-background border-input">
-                  <SelectItem value="Active" className="text-foreground hover:bg-accent">
-                    Active
-                  </SelectItem>
-                  <SelectItem value="Inactive" className="text-foreground hover:bg-accent">
-                    Inactive
-                  </SelectItem>
-                  <SelectItem value="Suspended" className="text-foreground hover:bg-accent">
-                    Suspended
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="notes" className="text-foreground">
-              Notes (Optional)
-            </Label>
+            <Label htmlFor="address">Address</Label>
             <Textarea
-              id="notes"
-              value={formData.notes}
-              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              placeholder="Additional notes about this user..."
+              id="address"
+              value={formData.address}
+              onChange={(e) => handleInputChange("address", e.target.value)}
               rows={3}
-              className="bg-background text-foreground border-input placeholder:text-muted-foreground resize-none"
             />
           </div>
 
-          <div className="flex items-center space-x-2">
-            <Switch
-              id="isActive"
-              checked={formData.isActive}
-              onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
-            />
-            <Label htmlFor="isActive" className="text-foreground">
-              Account is active
-            </Label>
+          <div className="space-y-2">
+            <Label htmlFor="is_active">Status</Label>
+            <Select value={String(formData.is_active)} onValueChange={(value) => handleInputChange("is_active", value === 'true')}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="true">Active</SelectItem>
+                <SelectItem value="false">Inactive</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <DialogFooter>
@@ -249,11 +235,21 @@ export default function EditUserModal({ open, onOpenChange, user }) {
               Cancel
             </Button>
             <Button type="submit" disabled={isLoading}>
-              {isLoading ? "Updating..." : "Update User"}
+              {isLoading ? (
+                <>
+                  <svg className="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V4a4 4 0 00-4 4H4z"></path>
+                  </svg>
+                  Updating...
+                </>
+              ) : (
+                "Update"
+              )}
             </Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

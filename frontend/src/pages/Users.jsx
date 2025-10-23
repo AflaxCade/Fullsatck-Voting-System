@@ -91,6 +91,10 @@ function Users() {
     setCurrentPage(1);
   };
 
+  const handleUserUpdated = () => {
+    setRefetchTrigger((prev) => prev + 1);
+  };
+
   const handleStatusChange = (value) => {
     setStatusFilter(value);
     setCurrentPage(1);
@@ -447,11 +451,12 @@ function Users() {
         user={selectedUser}
       />
 
-      {/* <EditUserModal
+      <EditUserModal
         open={editUserOpen}
         onOpenChange={setEditUserOpen}
         user={selectedUser}
-      /> */}
+        onUserUpdated={handleUserUpdated}
+      />
 
       <DeleteUserDialog
         open={deleteUserOpen}
