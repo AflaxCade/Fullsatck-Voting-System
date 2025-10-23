@@ -1,6 +1,7 @@
 from django.db.models import Q, Sum
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
+from django.contrib.auth import get_user_model
 from django_filters.rest_framework import DjangoFilterBackend
 from django.db.models import OuterRef, Subquery, IntegerField
 from rest_framework import viewsets, views
@@ -27,6 +28,8 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from .serializers import CustomTokenObtainPairSerializer
 
 # Create your views here.
+
+User = get_user_model()
 
 
 class CustomTokenObtainPairView(TokenObtainPairView):
@@ -230,6 +233,18 @@ class VoteViewSet(viewsets.ModelViewSet):
         vote = serializer.save()
         serializer = VoteSerializer(vote)
         return Response(serializer.data)
+    
+
+class AdminDeleteUserView(views.APIView):
+    permission_classes = [IsAdminUser]
+
+    def delete(self, request, pk):
+        try:
+            user = User.objects.get(pk=pk)
+            user.delete()
+            return Response({"detail": "User deleted successfully."}, status=status.HTTP_204_NO_CONTENT)
+        except User.DoesNotExist:
+            return Response({"detail": "User not found."}, status=status.HTTP_404_NOT_FOUND)
 
 
 class LogoutView(views.APIView):
