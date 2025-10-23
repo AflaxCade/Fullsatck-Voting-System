@@ -34,7 +34,7 @@ class Profile(models.Model):
         return self.user.username
     
     class Meta:
-        ordering = ["user__first_name", "user__last_name"]
+        ordering = ["-user__date_joined"]
 
     @admin.display(ordering="user__first_name")
     def first_name(self):
