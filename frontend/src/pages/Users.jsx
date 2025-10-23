@@ -81,6 +81,11 @@ function Users() {
       description: "Manage user accounts, roles, and permissions.",
   });
 
+  const handleUserAdded = () => {
+    setRefetchTrigger((prev) => prev + 1);
+    setCurrentPage(1);
+  };
+
   const handleUserDeleted = () => {
     setRefetchTrigger((prev) => prev + 1);
     setCurrentPage(1);
@@ -434,7 +439,7 @@ function Users() {
       </Card>
 
       {/* All Modals */}
-      <AddUserModal open={addUserOpen} onOpenChange={setAddUserOpen} />
+      <AddUserModal open={addUserOpen} onOpenChange={setAddUserOpen} onUserAdded={handleUserAdded} />
 
       <UserDetailsModal
         open={userDetailsOpen}
