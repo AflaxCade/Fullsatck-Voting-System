@@ -87,12 +87,23 @@ const useApi = () => {
     }
   };
 
+  const fetchElectionResults = async (electionId) => {
+    try {
+      const res = await axios.get(`/api/elections/${electionId}/results/`);
+      return res.data;
+    } catch (error) {
+      console.error(`Failed to fetch results for election ${electionId}:`, error);
+      throw new Error('Failed to fetch election results');
+    }
+  };
+
   return {
     fetchCandidates,
     fetchElections,
     fetchVotes,
     fetchUsers,
-    fetchUserProfile
+    fetchUserProfile,
+    fetchElectionResults,
   };
 };
 

@@ -19,53 +19,49 @@ import {
   CardHeader,
   CardTitle,
 } from "../components/ui/card";
-import { ChartContainer, ChartTooltip } from "../components/ui/chart";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "../components/ui/chart";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "../components/ui/skeleton";
 import DashboardLayout from "../components/DashboardLayout";
 import useMeta from "../hooks/useMeta";
 import useApi from '../hooks/useApi';
-
-const barChartData = [
-  { month: "Jan", votes: 1200 },
-  { month: "Feb", votes: 1900 },
-  { month: "Mar", votes: 2400 },
-  { month: "Apr", votes: 1800 },
-  { month: "May", votes: 2800 },
-  { month: "Jun", votes: 3200 },
-];
-
-const pieChartData = [
-  { name: "Candidate A", value: 45, fill: "#0088FE" },
-  { name: "Candidate B", value: 30, fill: "#00C49F" },
-  { name: "Candidate C", value: 15, fill: "#FFBB28" },
-  { name: "Candidate D", value: 10, fill: "#FF8042" },
-];
+import { format } from 'date-fns';
 
 const chartConfig = {
   votes: {
     label: "Votes",
-    // color: getComputedStyle(document.documentElement)
-    //   .getPropertyValue('--chart-1')
-    //   .trim(),
     color: "#4f46e5",
   },
 };
 
+// Helper to generate random colors for the pie chart
+const generateColor = () => `#${Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0')}`;
+
+
 export default function Dashboard() {
-  const { fetchCandidates, fetchElections, fetchVotes, fetchUsers } = useApi();
+  const { fetchCandidates, fetchElections, fetchVotes, fetchUsers, fetchElectionResults } = useApi();
   const [stats, setStats] = useState({
     candidates: 0,
-    activeCandidates: 0,
     elections: 0,
     votes: 0,
     users: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [electionResultsData, setElectionResultsData] = useState([]);
+  const [electionList, setElectionList] = useState([]);
+  const [selectedElectionId, setSelectedElectionId] = useState(null);
+
 
   useMeta({
-      title: "Dashboard",
-      description: "Overview of the voting platform statistics and activity.",
+    title: "Dashboard",
+    description: "Overview of the voting platform statistics and activity.",
   });
 
 
@@ -75,7 +71,7 @@ export default function Dashboard() {
       try {
         const [candidates, elections, votes, users] = await Promise.all([
           fetchCandidates(),
-          fetchElections(),
+          fetchElections(1),
           fetchVotes(),
           fetchUsers(),
         ]);
@@ -84,8 +80,16 @@ export default function Dashboard() {
           elections: elections.count,
           votes: votes.count,
           users: users.count,
-
         });
+
+        // Prepare election list for dropdown and set default for pie chart
+        const availableElections = elections.results.filter(e => e.is_active || e.candidates.reduce((acc, c) => acc + c.votes, 0) > 0);
+        setElectionList(availableElections);
+        if (availableElections.length > 0) {
+          setSelectedElectionId(availableElections[0].id);
+        }
+
+
       } catch (error) {
         console.error('Failed to load dashboard data:', error);
       }
@@ -94,6 +98,28 @@ export default function Dashboard() {
 
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (!selectedElectionId) return;
+
+    const loadElectionResults = async () => {
+      try {
+        const results = await fetchElectionResults(selectedElectionId);
+        const processedData = results.results.map(candidate => ({
+          name: candidate.candidate_name,
+          value: candidate.votes,
+          fill: generateColor(),
+        })).sort((a, b) => b.value - a.value); // Sort by votes descending
+
+        setElectionResultsData(processedData);
+      } catch (error) {
+        console.error(`Failed to load results for election ${selectedElectionId}:`, error);
+        setElectionResultsData([]); // Clear data on error
+      }
+    };
+
+    loadElectionResults();
+  }, [selectedElectionId]);
 
 
   // Loading skeleton component
@@ -177,6 +203,10 @@ export default function Dashboard() {
     return <DashboardSkeleton />
   }
 
+  const selectedElection = electionList.find(e => e.id === selectedElectionId);
+  const top5CandidatesData = electionResultsData.slice(0, 5).reverse();
+
+
   return (
     <DashboardLayout>
       <div className="flex items-center justify-between">
@@ -240,9 +270,9 @@ export default function Dashboard() {
       <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Monthly Voting Activity</CardTitle>
+            <CardTitle>Top Candidates by Vote Count</CardTitle>
             <CardDescription>
-              Total votes cast per month over the last 6 months
+              Ranking of the top 5 candidates in the selected election.
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">
@@ -250,138 +280,120 @@ export default function Dashboard() {
               config={chartConfig}
               className="h-[250px] sm:h-[300px] w-full"
             >
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={barChartData}
-                  margin={{ top: 20, right: 10, left: 10, bottom: 10 }}
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    className="stroke-muted"
-                  />
-                  <XAxis
-                    dataKey="month"
-                    className="text-xs fill-muted-foreground"
-                    tick={{ fontSize: 10 }}
-                    interval={0}
-                  />
-                  <YAxis
-                    className="text-xs fill-muted-foreground"
-                    tick={{ fontSize: 10 }}
-                    width={40}
-                  />
-                  <ChartTooltip
-                    content={({ active, payload, label }) => {
-                      if (active && payload && payload.length) {
-                        return (
-                          <div className="rounded-lg border bg-background p-3 shadow-md">
-                            <div className="grid gap-2">
-                              <div className="flex flex-col">
-                                <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                  Month
-                                </span>
-                                <span className="font-bold text-foreground">
-                                  {label}
-                                </span>
-                              </div>
-                              <div className="flex flex-col">
-                                <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                  Total Votes
-                                </span>
-                                <span className="font-bold text-foreground">
-                                  {payload[0].value?.toLocaleString()}
-                                </span>
-                              </div>
-                              <div className="text-xs text-muted-foreground">
-                                {payload[0].value > 2000
-                                  ? "Above average month"
-                                  : "Below average month"}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-                  <Bar
-                    dataKey="votes"
-                    fill={chartConfig.votes.color}
-                    // fill="var(--color-votes)"
-                    radius={[4, 4, 0, 0]}
-                    maxBarSize={60}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+              {electionResultsData.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    layout="vertical"
+                    data={top5CandidatesData} // Show top 5
+                    margin={{ top: 10, right: 10, left: 10, bottom: 10 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      className="stroke-muted"
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="name"
+                      className="text-xs fill-muted-foreground"
+                      tick={{ fontSize: 10 }}
+                      width={80}
+                    />
+                    <XAxis
+                      type="number"
+                      className="text-xs fill-muted-foreground"
+                      tick={{ fontSize: 10 }}
+                      allowDecimals={false}
+                    />
+                    <ChartTooltip
+                      cursor={{ fill: 'rgba(0, 0, 0, 0.1)' }}
+                      content={<ChartTooltipContent indicator="dot" />}
+                    />
+                    <Bar
+                      dataKey="value"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={40}
+                    >
+                      {top5CandidatesData.map((entry) => (
+                        <Cell key={entry.name} fill={entry.fill} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="flex items-center justify-center h-full text-muted-foreground">
+                  No results to display.
+                </div>
+              )}
             </ChartContainer>
           </CardContent>
         </Card>
 
         <Card className="min-w-0">
           <CardHeader>
-            <CardTitle>Current Election Results</CardTitle>
-            <CardDescription>
-              Vote distribution for the ongoing presidential election
-            </CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Election Results Distribution</CardTitle>
+                <CardDescription>
+                  {selectedElection ? `Vote distribution for the ${selectedElection.election_type} election` : "Select an election to view results"}
+                </CardDescription>
+              </div>
+              <Select value={selectedElectionId || ''} onValueChange={setSelectedElectionId}>
+                <SelectTrigger className="w-[200px]">
+                  <SelectValue placeholder="Select Election" />
+                </SelectTrigger>
+                <SelectContent>
+                  {electionList.length > 0 ? (
+                    electionList.map(election => (
+                      <SelectItem key={election.id} value={election.id}>
+                        {election.election_type} {format(new Date(election.start_date), 'yyyy')}
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <SelectItem value="none" disabled>No elections available</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
           </CardHeader>
           <CardContent className="p-0">
             <ChartContainer
               config={chartConfig}
               className="h-[250px] sm:h-[300px] w-full"
             >
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
-                  <Pie
-                    data={pieChartData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={50}
-                    outerRadius={100}
-                    paddingAngle={5}
-                    dataKey="value"
-                  >
-                    {pieChartData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.fill} />
-                    ))}
-                  </Pie>
-                  <ChartTooltip
-                    content={({ active, payload }) => {
-                      if (active && payload && payload.length) {
-                        return (
-                          <div className="rounded-lg border bg-background p-2 shadow-sm">
-                            <div className="grid grid-cols-2 gap-2">
-                              <div className="flex flex-col">
-                                <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                  Candidate
-                                </span>
-                                <span className="font-bold text-muted-foreground">
-                                  {payload[0].payload.name}
-                                </span>
-                              </div>
-                              <div className="flex flex-col">
-                                <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                  Votes
-                                </span>
-                                <span className="font-bold">
-                                  {payload[0].value}%
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-                  <Legend
-                    wrapperStyle={{ fontSize: "10px" }}
-                    iconSize={6}
-                    layout="horizontal"
-                    align="center"
-                    verticalAlign="bottom"
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+              {electionResultsData.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
+                    <Pie
+                      data={electionResultsData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={50}
+                      outerRadius={100}
+                      paddingAngle={5}
+                      dataKey="value"
+                      nameKey="name"
+                    >
+                      {electionResultsData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.fill} />
+                      ))}
+                    </Pie>
+                    <ChartTooltip
+                      content={<ChartTooltipContent indicator="dot" nameKey="name" />}
+                    />
+                    <Legend
+                      wrapperStyle={{ fontSize: "10px" }}
+                      iconSize={6}
+                      layout="horizontal"
+                      align="center"
+                      verticalAlign="bottom"
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="flex items-center justify-center h-full text-muted-foreground">
+                  No data to display for this election.
+                </div>
+              )}
             </ChartContainer>
           </CardContent>
         </Card>
