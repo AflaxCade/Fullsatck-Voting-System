@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'corsheaders',
     'django_user_agents',
+    'drf_spectacular',
 
     # Custom apps
     'voting'
@@ -174,6 +175,7 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
 # Simple JWT settings
@@ -213,3 +215,9 @@ CORS_ALLOW_ALL_ORIGINS = True
 
 SITE_NAME = env('SITE_NAME', default='Voting App')
 DOMAIN = env('DOMAIN', default='localhost:5173')
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Voting App API",
+    "DESCRIPTION": "API documentation for the Voting App",
+    "VERSION": "1.0.0",
+}
