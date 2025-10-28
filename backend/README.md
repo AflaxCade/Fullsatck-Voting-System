@@ -36,7 +36,7 @@ This is the backend API for a full-stack voting application, built with Django a
 
 1.  **Clone the repository:**
     ```bash
-    git clone <repository-url>
+    git clone https://github.com/AflaxCade/Fullsatck-Voting-System.git
     cd Fullsatck-Voting-App/backend
     ```
 
