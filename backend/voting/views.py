@@ -26,6 +26,7 @@ from django.db.models import Count, Prefetch
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from .serializers import CustomTokenObtainPairSerializer
+from django.shortcuts import render
 
 # Create your views here.
 
@@ -271,3 +272,7 @@ class LogoutView(views.APIView):
             return Response(
                 {"detail": "Invalid token."}, status=status.HTTP_400_BAD_REQUEST
             )
+
+
+def index(request):
+    return render(request, "voting/index.html")

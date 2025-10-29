@@ -19,7 +19,12 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from voting.views import CustomTokenObtainPairView, LogoutView, AdminDeleteUserView
+from voting.views import (
+    CustomTokenObtainPairView,
+    LogoutView,
+    AdminDeleteUserView,
+    index,
+)
 from rest_framework_simplejwt.views import TokenRefreshView, TokenVerifyView
 from drf_spectacular.views import (
     SpectacularAPIView,
@@ -29,6 +34,7 @@ from drf_spectacular.views import (
 
 
 urlpatterns = [
+    path("", index, name="index"),
     path("admin/", admin.site.urls),
     path("api/", include("voting.urls")),
     path("auth/", include("djoser.urls")),

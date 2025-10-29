@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voting App API</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h1>Voting App API</h1>
+        <p>Welcome to the Voting App API. This API provides endpoints for managing users, candidates, elections, and votes.</p>
+
+        <div class="api-docs">
+            <h2>API Documentation</h2>
+            <p>For detailed interactive documentation, please visit:</p>
+            <a href="/api/schema/swagger-ui/" target="_blank">Swagger UI</a>
+            <a href="/api/schema/redoc/" target="_blank">ReDoc</a>
+        </div>
+
+        <h2>Main Endpoint Groups</h2>
+
+        <h3>Authentication (<code>/auth/</code>)</h3>
+        <div class="endpoint">
+            <span class="method post">POST</span><code>/auth/jwt/create/</code>
+            <div class="description">Obtain JWT access and refresh tokens.</div>
+        </div>
+        <div class="endpoint">
+            <span class="method post">POST</span><code>/auth/jwt/refresh/</code>
+            <div class="description">Refresh an access token.</div>
+        </div>
+        <div class="endpoint">
+            <span class="method post">POST</span><code>/auth/jwt/verify/</code>
+            <div class="description">Verify a token.</div>
+        </div>
+        <div class="endpoint">
+            <span class="method post">POST</span><code>/auth/users/</code>
+            <div class="description">Register a new user (Admin only).</div>
+        </div>
+         <div class="endpoint">
+            <span class="method post">POST</span><code>/auth/jwt/logout/</code>
+            <div class="description">Logout user and blacklist token.</div>
+        </div>
+
+        <h3>API (<code>/api/</code>)</h3>
+        <div class="endpoint">
+            <span class="method get">GET</span><code>/api/profiles/</code>
+            <div class="description">List all user profiles (Admin only).</div>
+        </div>
+        <div class="endpoint">
+            <span class="method get">GET</span><code>/api/profiles/me/</code>
+            <div class="description">Get, update, or patch the current user'''s profile.</div>
+        </div>
+        <div class="endpoint">
+            <span class="method get">GET</span><code>/api/candidates/</code>
+            <div class="description">List all candidates.</div>
+        </div>
+        <div class="endpoint">
+            <span class="method post">POST</span><code>/api/candidates/</code>
+            <div class="description">Create a new candidate (Admin only).</div>
+        </div>
+        <div class="endpoint">
+            <span class="method get">GET</span><code>/api/elections/</code>
+            <div class="description">List all elections.</div>
+        </div>
+        <div class="endpoint">
+            <span class="method get">GET</span><code>/api/elections/{id}/results/</code>
+            <div class="description">Get results for a specific election (Admin only if election is active).</div>
+        </div>
+        <div class="endpoint">
+            <span class="method get">GET</span><code>/api/votes/</code>
+            <div class="description">List votes for the current user (or all votes for Admin).</div>
+        </div>
+        <div class="endpoint">
+            <span class="method post">POST</span><code>/api/votes/</code>
+            <div classs="description">Cast a new vote.</div>
+        </div>
+    </div>
+</body>
+</html>
