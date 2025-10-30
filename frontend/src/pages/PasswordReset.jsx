@@ -18,6 +18,7 @@ import axios from 'axios';
 import useMeta from "../hooks/useMeta";
 
 function PasswordReset() {
+  const apiUrl = import.meta.env.VITE_API_BASE_URL;
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isEmailSent, setIsEmailSent] = useState(false);
@@ -32,7 +33,7 @@ function PasswordReset() {
     setIsLoading(true);
 
     try {
-      await axios.post('http://127.0.0.1:8000/auth/users/reset_password/', {
+      await axios.post(`${apiUrl}/auth/users/reset_password/`, {
         email: email,
       });
 
