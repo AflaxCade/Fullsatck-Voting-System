@@ -25,6 +25,7 @@ import axios from "axios";
 import useMeta from "../hooks/useMeta";
 
 function PasswordResetConfirm() {
+  const apiUrl = import.meta.env.VITE_API_BASE_URL;
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -112,7 +113,7 @@ function PasswordResetConfirm() {
 
     try {
       await axios.post(
-        "http://localhost:8000/auth/users/reset_password_confirm/",
+        `${apiUrl}/auth/users/reset_password_confirm/`,
         {
           uid,
           token,
