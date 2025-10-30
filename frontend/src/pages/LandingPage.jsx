@@ -52,7 +52,7 @@ export default function LandingPage() {
                     <Link to="/login">
                         <Button size="lg">Get Started</Button>
                     </Link>
-                    <a href="https://github.com/AflaxCade/Fullsatck-Voting-App" target="_blank" rel="noopener noreferrer">
+                    <a href="https://github.com/AflaxCade/Fullsatck-Voting-System" target="_blank" rel="noopener noreferrer">
                         <Button variant="outline" size="lg" className="flex items-center gap-2">
                             <FaGithub className="h-5 w-5" />
                             View on GitHub
