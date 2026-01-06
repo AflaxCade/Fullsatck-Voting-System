@@ -394,7 +394,7 @@ export default function ElectionResults() {
                                 className={`${index === 0 ? "ring-2 ring-yellow-500 bg-yellow-50 dark:bg-yellow-950/20" : "bg-muted/50"}`}
                             >
                                 <CardContent className="p-6">
-                                    <div className="flex items-center gap-4">
+                                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                                         <div className="flex items-center gap-3">
                                             {index === 0 && <Trophy className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />}
                                             <span className="text-2xl font-bold text-muted-foreground">#{index + 1}</span>
@@ -409,7 +409,7 @@ export default function ElectionResults() {
                                             </Avatar>
                                         </div>
 
-                                        <div className="flex-1">
+                                        <div className="flex-1 w-full sm:w-auto">
                                             <h4 className="text-lg font-semibold text-foreground">{candidate.candidate_name}</h4>
                                             <Badge className={`${getRoleColors(candidate.role).badge} mb-2`}>{candidate.role}</Badge>
                                             <div className="space-y-2">
@@ -423,7 +423,7 @@ export default function ElectionResults() {
                                             </div>
                                         </div>
 
-                                        <div className="text-right">
+                                        <div className="text-left sm:text-right w-full sm:w-auto">
                                             <div className="text-2xl font-bold text-foreground">{candidate.percentage}%</div>
                                             <div className="text-sm text-muted-foreground">{candidate.votes.toLocaleString()} votes</div>
                                         </div>
